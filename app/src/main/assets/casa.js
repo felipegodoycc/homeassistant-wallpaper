@@ -27,8 +27,28 @@ candado:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 
 persona:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/>',
 tv:'<rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8"/>',
 lavadora:'<rect x="4" y="2.5" width="16" height="19" rx="2"/><circle cx="12" cy="13.5" r="5"/><path d="M7.500 6h2M15.500 6h1M8.500 14c1.500-1.200 2.500 1 4 0s2-.5 3 0"/>',
+termo:'<rect x="6.5" y="2.5" width="11" height="16" rx="3.5"/><circle cx="12" cy="12.5" r="2.3"/><path d="M10 6.5h4M9.5 18.5v3M14.5 18.5v3"/>',
+encimera:'<rect x="3" y="3" width="18" height="18" rx="2.5"/><circle cx="8.3" cy="8.3" r="2.4"/><circle cx="15.9" cy="8.3" r="1.5"/><circle cx="8.3" cy="15.9" r="1.5"/><circle cx="15.9" cy="15.9" r="2.4"/>',
+horno:'<rect x="3.5" y="3" width="17" height="18" rx="2"/><path d="M3.5 8.5h17M7 5.8h.01M10.5 5.8h.01M14 5.8h3"/><rect x="7" y="11.5" width="10" height="6" rx="1"/>',
+lavavajillas:'<rect x="4" y="2.5" width="16" height="19" rx="2"/><path d="M4 7h16M7.5 4.8h2M7 13h10a5 5 0 0 1-10 0zM10 10.5v-.5M14 10.5v-.5"/>',
+ventilador:'<circle cx="12" cy="12" r="1.6"/><path d="M12 10.4C9.6 7.4 10 3 13 3s3.6 4.2.4 8.2"/><path d="M12 10.4C9.6 7.4 10 3 13 3s3.6 4.2.4 8.2" transform="rotate(120 12 12)"/><path d="M12 10.4C9.6 7.4 10 3 13 3s3.6 4.2.4 8.2" transform="rotate(240 12 12)"/>',
+lampara:'<path d="M8 3h8l3 9H5zM12 12v9M8 21h8"/>',
+parlante:'<rect x="6" y="2.5" width="12" height="19" rx="3"/><circle cx="12" cy="14.5" r="3.5"/><path d="M12 7h.01"/>',
+camara:'<rect x="2.5" y="6.5" width="13" height="11" rx="2"/><path d="M15.5 10.5l6-3.5v10l-6-3.5"/>',
+movimiento:'<circle cx="6.5" cy="12" r="2.5"/><path d="M12 7.5a6.5 6.5 0 0 1 0 9M15.5 4.5a11 11 0 0 1 0 15"/>',
+alarma:'<path d="M12 3l8 3v5.5c0 5-3.5 8-8 9.5-4.5-1.5-8-4.5-8-9.5V6zM8.5 12l2.5 2.5 4.5-5"/>',
+humo:'<path d="M12.5 2.5c.5 4 5.5 6.5 5.5 11.5a6 6 0 0 1-12 0c0-2.5 1.3-4.2 2.5-5.5.2 1.5.8 2.5 2 3 .2-3.5.5-6.5 2-9z"/>',
+planta:'<path d="M12 21v-9M12 15.5C7 15.5 4.5 12.5 4.5 8.5 9.5 8.5 12 11.5 12 15.5zM12 12c0-4.5 2.5-7.5 7.5-7.5 0 4.5-2.5 7.5-7.5 7.5zM8 21h8"/>',
+temperatura:'<path d="M9.5 13.8V5a2.5 2.5 0 0 1 5 0v8.8a4.3 4.3 0 1 1-5 0zM12 8.5v8.5"/>',
+sol:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12h2.5M19 12h2.5M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7l1.7-1.7M17 7l1.7-1.7"/>',
+energia:'<path d="M13.5 2.5L5 13.5h6L10.5 21.5 19 10.5h-6z"/>',
+computador:'<rect x="5" y="4.5" width="14" height="10.5" rx="1.5"/><path d="M5 15l-2.5 4.5h19L19 15"/>',
+router:'<rect x="3" y="14.5" width="18" height="6" rx="2"/><path d="M7 17.5h.01M10.5 17.5h.01M12 14.5v-3M8.5 9a5 5 0 0 1 7 0M5.5 6a9.2 9.2 0 0 1 13 0"/>',
+telefono:'<rect x="6.5" y="2.5" width="11" height="19" rx="2.2"/><path d="M11 18.5h2"/>',
+cortina:'<path d="M3 4h18M5 4v12h14V4M5 8h14M5 12h14M12 16v4"/>',
+garaje:'<path d="M3 21V9l9-5.5L21 9v12M7 21v-9h10v9M7 15h10M7 18h10"/>',
 sensor:'<path d="M4 17a8.5 8.5 0 1 1 16 0M12 15l4-5"/><circle cx="12" cy="15.500" r="1.500"/>'};
-const ICONOS={ac:'Clima',luz:'Luz',puerta:'Puerta',ventana:'Ventana',refri:'Refrigerador',agua:'Agua',robot:'Aspiradora',mascota:'Mascota',bateria:'Batería',enchufe:'Enchufe',candado:'Cerradura',persona:'Persona',tv:'Televisor',lavadora:'Lavadora o secadora',sensor:'Medidor'};
+const ICONOS={ac:'Clima',luz:'Luz',puerta:'Puerta',ventana:'Ventana',refri:'Refrigerador',agua:'Agua',robot:'Aspiradora',mascota:'Mascota',bateria:'Batería',enchufe:'Enchufe',candado:'Cerradura',persona:'Persona',tv:'Televisor',lavadora:'Lavadora o secadora',termo:'Termotanque',encimera:'Encimera',horno:'Horno',lavavajillas:'Lavavajillas',ventilador:'Ventilador',lampara:'Lámpara',parlante:'Parlante',camara:'Cámara',movimiento:'Movimiento',alarma:'Alarma',humo:'Humo o fuego',planta:'Planta',temperatura:'Termómetro',sol:'Luz natural',energia:'Electricidad',computador:'Computador',router:'Red o router',telefono:'Teléfono o tablet',cortina:'Cortina o persiana',garaje:'Garaje',sensor:'Medidor'};
 const CONDICIONES={encendido:'está abierto o encendido',menor:'baja de',mayor:'sube de',distinto:'es distinto de',contiene:'contiene'};
 const APERTURAS=['door','window','garage_door','opening'];
 
@@ -130,12 +150,21 @@ function parientes(estados,id){
  return[...estados.keys()].filter(i=>i!==id&&!['button','event','update','image'].includes(dominio(i))&&claves(i).some(c=>mias.includes(c)));
 }
 
-function iconoDe(id,e){
- const c=e?.a?.device_class,d=dominio(id);
- if(['sensor','binary_sensor','switch'].includes(d)&&/lavadora|secadora|washer|dryer/.test(norma(id+' '+(e?.a?.friendly_name??''))))return'lavadora';
- if(d==='binary_sensor'||d==='cover'){if(c==='window')return'ventana';if(APERTURAS.includes(c)||c==='garage'||c==='gate')return'puerta';if(c==='lock')return'candado'}
- if(c==='battery')return'bateria';if(c==='moisture'||c==='water')return'agua';
- return{climate:'ac',light:'luz',vacuum:'robot',lock:'candado',person:'persona',device_tracker:'persona',media_player:'tv',switch:'enchufe'}[d]??'sensor';
+// Aparatos que se reconocen por su nombre, en español o inglés.
+const APARATOS=[['lavadora',/lavadora|secadora|washer|dryer|washing machine/],['lavavajillas',/lavavajilla|dishwasher/],['refri',/refrigerador|nevera|heladera|congelador|fridge|freezer/],['termo',/termotanque|calefont?\b|calentador|boiler|water heater/],['encimera',/encimera|anafe|vitroceramica|cooktop|\bhob\b|stove/],['horno',/\bhorno|\boven\b/],
+ ['ventilador',/ventilador|\bfan\b/],['mascota',/comedero|mascota|pet feeder|litter/],['planta',/\bplantas?\b|\bplants?\b|maceta/],['parlante',/parlante|altavoz|speaker|\becho\b|homepod|sonos/],['tv',/\btele(visor)?\b|\btv\b/],['router',/router|\bwi-?fi\b|pi-hole/],['computador',/computador|ordenador|servidor|\bserver\b|\bpc\b|notebook|laptop/],['lampara',/lampara|velador|\blamps?\b/]];
+function iconoDe(id,e,nombre=''){
+ const c=e?.a?.device_class,d=dominio(id),n=norma(`${nombre} ${String(id??'').split('.')[1]??''} ${e?.a?.friendly_name??''}`.replaceAll('_',' ')),aparato=APARATOS.find(([,r])=>r.test(n))?.[0];
+ if(c==='battery')return'bateria';
+ if(['smoke','gas','carbon_monoxide'].includes(c))return'humo';
+ if(['motion','occupancy','presence','moving'].includes(c))return'movimiento';
+ if(d==='light')return/lampara|velador|\blamps?\b/.test(norma(nombre))?'lampara':'luz'; // un grupo de luces puede empezar por una lámpara
+ if(d==='media_player')return c==='speaker'||aparato==='parlante'?'parlante':'tv';
+ if(['sensor','binary_sensor','switch','input_boolean','number','select'].includes(d)&&aparato&&!['temperature','humidity','illuminance'].includes(c))return aparato;
+ if(c==='window')return'ventana';if(['garage','garage_door'].includes(c))return'garaje';if(c==='lock')return'candado';
+ if(APERTURAS.includes(c)||c==='gate')return'puerta';
+ const porClase={moisture:'agua',water:'agua',humidity:'agua',temperature:'temperatura',illuminance:'sol',connectivity:'router',power:'energia',energy:'energia',current:'energia',voltage:'energia'}[c];
+ return porClase??{climate:'ac',vacuum:'robot',lock:'candado',person:'persona',device_tracker:'persona',switch:'enchufe',fan:'ventilador',cover:'cortina',camera:'camara',alarm_control_panel:'alarma',water_heater:'termo',humidifier:'agua',sun:'sol'}[d]??'sensor';
 }
 
 function cumple(aviso,e,id,nombre){
@@ -268,12 +297,12 @@ function modelo(estados,config,pronostico=[],ahora=new Date(),porHora=[],eventos
    if(!mira.length||mira.some(i=>!hay(e(i))))faltan=true;
    if(mira.some(i=>cumple(q.aviso,e(i),i,q.nombre))){clase='warn';alertas.push(q.aviso.texto||`${q.nombre}: ${t.toLowerCase()}`)}
   }
-  return{icono:q.icono||iconoDe(id,e(id)),nombre:q.nombre,texto:t,clase,tono};
+  return{icono:q.icono||iconoDe(id,e(id),q.nombre),nombre:q.nombre,texto:t,clase,tono};
  });
  return{estado:alertas.length?alertas.join('. '):tr(faltan?'Faltan datos de algunos sensores':'Todo en orden en casa'),
   afuera:T?[num(T,'temp',x.clima?null:1),H?num(H,'hum',0):'']:null,
   agenda:x.agenda&&eventos!==null?{falla:!eventos,lista:agendaDe(eventos,x.agenda,ahora)}:null,
-  casa:{luces:new Set(config.equipos.flatMap(q=>q.ids).filter(i=>dominio(i)==='light'&&encendido(e(i)))).size,puerta:config.equipos.some(q=>(q.icono||iconoDe(q.ids[0],e(q.ids[0])))==='puerta'&&q.ids.some(i=>encendido(e(i))))},
+  casa:{luces:new Set(config.equipos.flatMap(q=>q.ids).filter(i=>dominio(i)==='light'&&encendido(e(i)))).size,puerta:config.equipos.some(q=>['puerta','garaje'].includes(q.icono||iconoDe(q.ids[0],e(q.ids[0]),q.nombre))&&q.ids.some(i=>encendido(e(i))))},
   clima:k?{texto:tr(cond),icono,clave,max:hoy?.max??'',min:hoy?.min??'',dias:x.agenda?[]:lista.filter(d=>d.n>0),horas:x.agenda?[]:horas(porHora,ahora,e('sun.sun'))}:null,
   fuera:T,fueraC:enCelsius(e(T),T),consumo:(w=>w.length?Math.round(w.reduce((a,b)=>a+b)):null)((config.consumo??[]).map(i=>hay(e(i))?parseFloat(e(i).s)*enWatts(e(i)):NaN).filter(Number.isFinite)),
   ambientes:config.ambientes.map(a=>({id:a.temp,nombre:a.nombre,temp:num(a.temp,'temp',1),c:enCelsius(e(a.temp),a.temp),hum:a.hum?num(a.hum,'hum',0):''})),equipos};

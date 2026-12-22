@@ -13,7 +13,7 @@ const config=c.limpiar({exterior:{temp:'sensor.ext_t'},ambientes:[{nombre:'Livin
  {nombre:'Respaldo',ids:['sensor.bat'],detalle:'sensor.dur',aviso:{id:'sensor.ups',cond:'contiene',valor:'OB',texto:'Sin luz en casa'}}]});
 test('casa normal',()=>{const m=c.modelo(casa(),config);
  assert.equal(m.estado,'Todo en orden en casa');assert.deepEqual(m.ambientes,[{id:'sensor.living_t',nombre:'Living',temp:'23,7',c:23.74,hum:'51'}]);assert.deepEqual(m.afuera,['20,8','']);
- assert.deepEqual(m.equipos.map(q=>[q.icono,q.texto,q.clase]),[['ac','Enfriando a 24°','on'],['luz','Lámpara encendida','on'],['puerta','Cerrado',''],['bateria','85%, 31 h','']])});
+ assert.deepEqual(m.equipos.map(q=>[q.icono,q.texto,q.clase]),[['ac','Enfriando a 24°','on'],['luz','Lámpara encendida','on'],['refri','Cerrado',''],['bateria','85%, 31 h','']])});
 test('avisos con frase propia y automática',()=>{const e=casa();e.get('binary_sensor.r').s='on';e.get('sensor.ups').s='OB DISCHRG';
  const m=c.modelo(e,config);assert.equal(m.estado,'Refrigerador: abierto. Sin luz en casa');assert.equal(m.equipos[3].clase,'warn')});
 test('condiciones numéricas',()=>{for(const [cond,valor,ok] of [['menor','90',1],['menor','85',0],['mayor','84,5',1],['distinto','85',0]]){
@@ -71,6 +71,10 @@ test('afuera: cada modo muestra lo suyo',()=>{
  const ver=modo=>{const x=c.limpiar({exterior:{temp:'sensor.t'}});c.ponerModo(x.exterior,modo,'weather.x',['calendar.a']);const y=c.limpiar(JSON.parse(JSON.stringify(x))),m=c.modelo(e,y,dias,ya,[],{});assert.equal(c.modoDe(y.exterior),modo);assert.equal(y.exterior.temp,'sensor.t');return[m.afuera?.[0]??'-',m.clima?.max??'-',m.clima?.dias.length??0,!!m.agenda,c.idsDe(y).join()].join('/')};
  assert.deepEqual(Object.keys(c.MODOS).map(ver),['20,3/-/0/false/sensor.t','26/30°/1/false/weather.x','26/30°/0/true/weather.x','20,3/-/0/true/sensor.t','-/-/0/true/']);
  assert.deepEqual(c.modosCon('',['a']),['sensor','sensor+agenda','agenda']);assert.deepEqual(c.modosCon('w',[]),['sensor','clima'])});
+test('ícono automático por tipo y nombre',()=>{const i=(id,nombre='',device_class,friendly_name)=>c.iconoDe(id,{s:'on',a:{device_class,friendly_name}},nombre);
+ assert.deepEqual([i('switch.termotanque_z'),i('sensor.x_potencia','Cocina encimera','power'),i('switch.0x1','Water heater'),i('fan.a'),i('binary_sensor.h','','smoke'),i('camera.a'),i('sensor.planta_h','','moisture'),i('media_player.b','','','Baño Echo'),i('media_player.c'),i('binary_sensor.p','','occupancy'),i('alarm_control_panel.a'),i('switch.pc_master'),i('sensor.l','Luz exterior','illuminance'),i('cover.g','','garage'),i('cover.c'),i('sensor.t','','temperature'),i('sensor.w','','power')],
+  ['termo','encimera','termo','ventilador','humo','camara','planta','parlante','tv','movimiento','alarma','computador','sol','garaje','cortina','temperatura','energia']);
+ assert.deepEqual([i('light.velador','Veladores'),i('light.velador','Luces'),i('binary_sensor.d','Puerta principal','door'),i('binary_sensor.refrigerador_puerta','','door'),i('sensor.lavadora_b','','battery'),i('switch.x'),i('sensor.y'),i(undefined)],['lampara','luz','puerta','refri','bateria','enchufe','sensor','sensor'])});
 test('Pixel dibuja todos los iconos',()=>{const t=require('../app/src/main/assets/temas.js');for(const k in c.I)assert.ok(t.M_ICONO[k]?.every(f=>f.length===10),k)});
 test('rotación: pasan todos, siempre llena y los avisos no salen',()=>{const l=Array.from({length:19},(_,i)=>({i,clase:[4,17].includes(i)?'warn':''}));
  const v=[0,1,2].map(t=>c.pagina(l,8,t).map(x=>x.i));
