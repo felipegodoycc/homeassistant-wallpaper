@@ -1,6 +1,6 @@
 // Lógica compartida por el salvapantallas y la página de configuración.
 // Entidad: {s: estado, a: atributos}. Config:
-// {exterior:{temp,hum,clima,agenda:[calendarios], que reemplaza al pronóstico, solo: true para ver el calendario sin temperatura}, ambientes:[{nombre,temp,hum}], equipos:[{nombre,ids,detalle:[datos que se suman al estado],icono,aviso:{id,cond,valor,texto}}], noche: % de brillo, idioma: sin él manda el del equipo, doce: true para hora de 12 horas, tema, plantilla (solo en Cielo), rotar: false para no alternar, consumo:[sensores de potencia que se suman]}
+// {exterior:{temp,hum,clima,agenda:[calendarios], que reemplaza al pronóstico, solo: true para ver el calendario sin temperatura}, ambientes:[{nombre,temp,hum}], equipos:[{nombre,ids,detalle:[datos que se suman al estado],icono,aviso:{id,cond,valor,texto}}], dia y noche: % de brillo, idioma: sin él manda el del equipo, doce: true para hora de 12 horas, tema, plantilla (solo en Cielo), rotar: false para no alternar, consumo:[sensores de potencia que se suman]}
 // Afuera muestra el sensor (temp y hum) o, si clima tiene una entidad, solo el clima.
 if(typeof module!=='undefined')Object.assign(globalThis,require('./idiomas.js'));
 const MAX_AMBIENTES=6,MAX_EQUIPOS=24,MAX_DATOS=3;
@@ -11,7 +11,7 @@ const TEMAS={cielo:{nombre:'Cielo',texto:'El cielo cambia con la hora.'},orbita:
  neon:{nombre:'Neón',texto:'Letreros que se prenden y apagan con tus dispositivos.',ambientes:3,equipos:8,lienzo:true},cuarzo:{nombre:'Cuarzo',texto:'Un reloj digital de los 80. Muestra la temperatura de afuera en las últimas 24 horas y de noche se invierte.',ambientes:3,equipos:8,lienzo:true,historial:true}};
 const unEvento=tema=>['orbita','cuarzo'].includes(tema); // muestran un evento a la vez
 const plantillaDe=c=>c.tema?TEMAS[c.tema]:PLANTILLAS[c.plantilla??'normal'];
-const NOCHE={min:15,max:60,normal:38}; // el tope cuida la pantalla
+const NOCHE={min:15,max:60,normal:38},DIA={min:30,max:100,normal:80}; // % de brillo; el tope de noche cuida la pantalla
 const I={
 ac:'<rect x="2.5" y="5" width="19" height="8" rx="2"/><path d="M6 10h12M7 16c0 2-1 3-2 3M12 16v4M17 16c0 2 1 3 2 3"/>',
 luz:'<path d="M9.5 18h5M10.5 21h3M9 15a6.5 6.5 0 1 1 6 0z"/>',
@@ -178,7 +178,8 @@ function cumple(aviso,e,id,nombre){
 function limpiar(c){
  const o=x=>x&&typeof x==='object'?x:{},t=x=>typeof x==='string'?x.slice(0,200):'',l=x=>Array.isArray(x)?x:[];
  c=o(c);
- return{noche:Number.isFinite(c.noche)?Math.min(NOCHE.max,Math.max(NOCHE.min,Math.round(c.noche))):undefined,
+ const brillo=(v,r)=>Number.isFinite(v)?Math.min(r.max,Math.max(r.min,Math.round(v))):undefined;
+ return{dia:brillo(c.dia,DIA),noche:brillo(c.noche,NOCHE),
   idioma:Object.hasOwn(IDIOMAS,c.idioma)?c.idioma:undefined,doce:c.doce===true||undefined,
   tema:c.tema!=='cielo'&&Object.hasOwn(TEMAS,c.tema)?c.tema:undefined,plantilla:Object.hasOwn(PLANTILLAS,c.plantilla)?c.plantilla:undefined,rotar:c.rotar===false?false:undefined,consumo:(w=>w.length?w:undefined)(l(c.consumo).map(t).filter(i=>dominio(i)==='sensor').slice(0,20)),
   exterior:(x=>{const agenda=l(x.agenda).map(t).filter(i=>dominio(i)==='calendar').slice(0,30),solo=agenda.length>0&&x.solo===true;return{temp:t(x.temp),hum:t(x.hum),clima:solo?'':t(x.clima),agenda:agenda.length?agenda:undefined,solo:solo||undefined}})(o(c.exterior)),
@@ -315,6 +316,6 @@ function horaCielo(h,sol){
  const m=x=>((x%24)+24)%24,dia=m(S-R),t=m(h-R);
  return t<dia?6.5+t/dia*14.4:m(20.9+(t-dia)/(24-dia)*9.6);
 }
-// oscuro: 0 de día, 1 en plena noche.
-const sombra=(oscuro,noche=NOCHE.normal)=>oscuro*(1-noche/100);
+// oscuro: 0 de día, 1 en plena noche. La noche nunca brilla más que el día.
+const sombra=(oscuro,noche=NOCHE.normal,dia=DIA.normal)=>1-(dia+(Math.min(noche,dia)-dia)*oscuro)/100;
 if(typeof module!=='undefined')module.exports={dato,parientes,ESTADOS,CONDICIONES,serie,enWatts,MODOS,modoDe,modosCon,ponerModo,agendaDe,calendariosDe,restante,TEMAS,TIEMPO,plantillaDe,climaDe,pagina,MAX_EQUIPOS,PLANTILLAS,I,ICONOS,TIPOS,tipoDe,texto,iconoDe,limpiar,idsDe,proponer,aplicar,modelo,horaCielo,sombra};

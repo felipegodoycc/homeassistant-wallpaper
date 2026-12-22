@@ -76,7 +76,7 @@ function pintar(){
   +(v?(v.cond==='encendido'?'':campo(`equipos.${i}.aviso.valor`,v.valor,tr('Valor')))+elige(`equipos.${i}.aviso.id`,v.id,tr('Mirar otro sensor (opcional)'))+campo(`equipos.${i}.aviso.texto`,v.texto,tr('Frase del aviso (opcional)'),`placeholder="${tr('La puerta está abierta')}"`):'')
   +mover('equipos',i,cfg.equipos.length))}).join('')
  +(cfg.equipos.length<maxE?`<button type="button" id="masE">${tr('Agregar dispositivo')}</button>`:'')
- +`<h2>${tr('Brillo de noche')}</h2><div class="caja"><label><output>${cfg.noche??NOCHE.normal}%</output><input type="range" data-campo="noche" aria-label="${tr('Brillo de noche')}" min="${NOCHE.min}" max="${NOCHE.max}" value="${cfg.noche??NOCHE.normal}"></label><p>${tr('Al moverlo, la tele muestra por unos segundos cómo se verá de noche. De día no cambia.')}</p></div>
+ +`<h2>${tr('Brillo')}</h2><div class="caja">${[['dia','Brillo de día',DIA],['noche','Brillo de noche',NOCHE]].map(([k,n,r])=>`<label>${tr(n)} <output>${cfg[k]??r.normal}%</output><input type="range" data-campo="${k}" aria-label="${tr(n)}" min="${r.min}" max="${r.max}" value="${cfg[k]??r.normal}"></label>`).join('')}<p>${tr('Al mover uno, la tele muestra por unos segundos cómo se verá a esa hora. De noche nunca brilla más que de día.')}</p></div>
  <h2>${tr('Idioma y hora')}</h2><div class="caja"><label>${tr('Idioma')}<select data-idioma>${opciones(IDIOMAS,cfg.idioma,tr('El de la tele'))}</select></label><label>${tr('Formato de hora')}<select data-doce><option value="">${tr('24 horas')}</option><option value="1" ${cfg.doce?'selected':''}>${tr('12 horas')}</option></select></label></div>`;
 }
 function poner(camino,valor){

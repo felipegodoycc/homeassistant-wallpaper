@@ -35,7 +35,9 @@ test('cielo según el sol real',()=>{const f=(h,m)=>new Date(2026,5,21,h,m).toIS
  cerca(c.horaCielo(8,sol),6.5);cerca(c.horaCielo(18,sol),20.9);cerca(c.horaCielo(13,sol),13.7);cerca(c.horaCielo(1,sol),1.7);assert.equal(c.horaCielo(9),9)});
 test('brillo de noche',()=>{const n=x=>c.limpiar({noche:x}).noche;
  assert.deepEqual([n(30),n(0),n(100),n('30'),n(null),n(NaN)],[30,15,60,undefined,undefined,undefined]);
- assert.equal(c.sombra(0,15),0);assert.equal(c.sombra(1,15),.85);assert.equal(c.sombra(1,undefined),.62)});
+ const s=(...x)=>+c.sombra(...x).toFixed(3),d=x=>c.limpiar({dia:x}).dia;
+ assert.deepEqual([d(5),d(70.4),d(400),d('x')],[30,70,100,undefined]);
+ assert.deepEqual([s(0,15,100),s(0),s(1,15),s(1),s(.5,20,80),s(1,60,30)],[0,.2,.85,.62,.5,.7])});
 test('plantillas: solo las conocidas, y cambiar no borra nada',()=>{const p=x=>c.limpiar({plantilla:x}).plantilla;
  assert.deepEqual([p('densa'),p('constructor'),p(3),p()],['densa',undefined,undefined,undefined]);
  for(const plantilla of Object.keys(c.PLANTILLAS))assert.equal(c.limpiar({plantilla,equipos:Array(20).fill({})}).equipos.length,20);

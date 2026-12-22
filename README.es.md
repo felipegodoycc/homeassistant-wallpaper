@@ -9,7 +9,7 @@ Un salvapantallas para Google TV que muestra tu casa desde Home Assistant. Es de
 - **Los avisos primero.** Una puerta abierta o una batería baja se destacan y quedan a la vista.
 - **Se configura desde el teléfono.** Escanea un QR, elige ambientes y dispositivos, y mira cómo cambia la tele. El tema, el diseño, el clima, el brillo y el idioma también se cambian con el control remoto.
 - **Clima, calendario, historial de 24 horas y consumo eléctrico**, con las entidades que ya tienes.
-- **Pensado para cuidar la pantalla.** El contenido se mueve y cambia de lado, y el brillo baja de noche.
+- **Pensado para cuidar la pantalla.** El contenido se mueve y cambia de lado, y el brillo se ajusta y baja de noche.
 - **Español e inglés**, Celsius o Fahrenheit, reloj de 24 o 12 horas.
 
 ## Temas
@@ -109,7 +109,7 @@ Abre **HA Wallpaper** desde las aplicaciones de la tele. No hay que repetir el t
 | | Desde el teléfono | Con el control remoto |
 |---|---|---|
 | Cómo | Escanea el QR | Elige **Ajustar con el control** |
-| Tema, diseño de Cielo, afuera, alternar, brillo de noche, idioma y reloj | Sí | Sí |
+| Tema, diseño de Cielo, afuera, alternar, brillo de día y de noche, idioma y reloj | Sí | Sí |
 | Ambientes, dispositivos, nombres, íconos, avisos y sensores de consumo | Sí | No |
 | Guardar | Al tocar **Guardar en la tele** | Solo, con cada cambio |
 

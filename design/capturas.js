@@ -20,7 +20,7 @@ function preparar([L,tema,modo,abierta,ids,iconos,idioma,variante]){
  mas.amb.forEach((_,i)=>{pon('sensor.t'+(i+3),String(22.1+i),{unit_of_measurement:'°C'});pon('sensor.h'+(i+3),String(43+i*3))});
  if(mas.eq.length){pon(otros[0],'closed',{device_class:'garage'});pon(otros[1],'off',{device_class:'window'});pon(otros[2],'off');pon(otros[3],'locked');pon(otros[4],'off');pon(otros[5],'off');pon(otros[6],'on')}
  aviso='';
- mostrar(JSON.stringify({idioma,plantilla:variante==='menu'?undefined:variante,tema:tema==='cielo'?undefined:tema,exterior:{clima:'weather.home',agenda:modo==='agenda'?['calendar.a','calendar.b']:undefined},consumo:['sensor.p0','sensor.p1'],
+ mostrar(JSON.stringify({idioma,dia:variante==='menu'?undefined:100,plantilla:variante==='menu'?undefined:variante,tema:tema==='cielo'?undefined:tema,exterior:{clima:'weather.home',agenda:modo==='agenda'?['calendar.a','calendar.b']:undefined},consumo:['sensor.p0','sensor.p1'],
   ambientes:[...L.amb,...mas.amb].map((nombre,i)=>({nombre,temp:'sensor.t'+i,hum:'sensor.h'+i})),equipos:[...ids.map((id,i)=>({nombre:nombres[id],icono:iconos[i],ids:i===1?[id,'light.desk']:[id],detalle:i===7?'sensor.washer_left':'',aviso:i===2?{cond:'encendido'}:null})),...mas.eq.map((nombre,i)=>({nombre,ids:[otros[i]]}))]}));
  if(modo==='agenda')eventos={'calendar.a':{events:[{start:D(23,9,30),end:D(23,10),summary:L.ev[0]},{start:D(23,15),end:D(23,16),summary:L.ev[1]}]},'calendar.b':{events:[{start:'2026-12-25',end:'2026-12-26',summary:L.ev[2]}]}};
  const H=f=>Array.from({length:145},(_,i)=>{const lu=ahora/1000-86400+i*600,d=new Date(lu*1000);return{lu,x:f(d.getHours()+d.getMinutes()/60)}}),onda=(b,a,o)=>h=>b+a*Math.sin((h-o)/12*Math.PI)+a*.12*Math.sin(h*2.3),n=l=>l.map(p=>({lu:p.lu,s:String(p.x)}));

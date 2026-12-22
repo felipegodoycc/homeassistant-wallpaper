@@ -171,7 +171,8 @@ Keys and values are in Spanish. Everything is optional.
 | `tema` | `orbita`, `pixel`, `tinta`, `analogico`, `cordillera`, `constelacion`, `acuario`, `neon`, `cuarzo`. Without it, Sky |
 | `plantilla` | Sky's layout: `ligera` (large clock, 3 rooms, no device list), `normal` (3 rooms, 8 devices) or `densa` (6 rooms, 15 devices). Ignored by the other themes |
 | `rotar` | `false` to stop taking turns with what does not fit |
-| `noche` | Night brightness, from 15 to 60. Without it, 38 |
+| `dia` | Day brightness, from 30 to 100. Without it, 80 |
+| `noche` | Night brightness, from 15 to 60. Without it, 38. It is never higher than `dia` |
 | `consumo` | List of `sensor.*` with device class `power`. They are added together: choose one per appliance |
 | `exterior.temp`, `exterior.hum` | Outdoor sensors |
 | `exterior.clima` | A `weather.*` entity. If present, it is used instead of the sensors |
