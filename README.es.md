@@ -22,17 +22,42 @@ Un salvapantallas para Google TV que muestra tu casa desde Home Assistant. Es de
 | ![Acuario](docs/img/es/acuario.jpg) **Acuario**: cada dispositivo es un animal | ![Neón](docs/img/es/neon.jpg) **Neón**: letreros que se prenden con tus dispositivos |
 | ![Cuarzo](docs/img/es/cuarzo.jpg) **Cuarzo**: un reloj digital de los 80 | ![Cuarzo de noche](docs/img/es/cuarzo-noche.jpg) **Cuarzo** de noche |
 
-La primera imagen es **Cielo**, que tiene tres diseños: Ligera, Normal y Densa. Todas las imágenes muestran una casa inventada.
+### Diseños de Cielo
 
-Puedes elegir hasta 6 ambientes y 24 dispositivos. Lo que no cabe se alterna cada 30 segundos.
+La primera imagen es **Cielo** con el diseño Normal. Solo Cielo permite elegir diseño; en los demás temas siempre caben 3 ambientes y 8 dispositivos.
+
+| Ligera | Normal | Densa |
+|---|---|---|
+| ![Diseño Ligera](docs/img/es/cielo-ligera.jpg) | ![Diseño Normal](docs/img/es/cielo.jpg) | ![Diseño Densa](docs/img/es/cielo-densa.jpg) |
+| La hora en grande, 3 ambientes y avisos. No muestra los dispositivos, pero sus avisos sí aparecen | 3 ambientes y 8 dispositivos | 6 ambientes y 15 dispositivos |
+
+Con cualquier tema puedes elegir hasta 6 ambientes y 24 dispositivos. Lo que no cabe se alterna cada 30 segundos, y lo que tiene un aviso queda siempre a la vista.
+
+Todas las imágenes muestran una casa inventada.
 
 ## Instalar
 
 Necesitas una tele o un reproductor con Android 11 o posterior, Home Assistant y un computador en la misma red con [ADB](https://developer.android.com/tools/releases/platform-tools). Todavía no hay un APK listo para descargar, así que también necesitas JDK 21 y el SDK de Android.
 
-**¿Prefieres que te guíe una IA?** Copia el texto de [docs/ai-install.md](docs/ai-install.md); responde en tu idioma.
+Hay dos formas de hacerlo: con un asistente de IA o a mano, con los pasos de más abajo.
 
-### 1. Compilar
+### Con un asistente de IA
+
+Clona el repositorio en un computador que esté en la misma red que la tele y abre la carpeta con Claude Code, Codex u otro asistente que lea `AGENTS.md`:
+
+```sh
+git clone https://github.com/felipegodoycc/homeassistant-wallpaper.git
+cd homeassistant-wallpaper
+claude   # o: codex
+```
+
+Si pregunta si confías en la carpeta, acepta: si no, no lee las instrucciones. Luego escribe: **«Ayúdame a instalar esto en mi tele»**. Revisa qué le falta a tu computador, ejecuta los comandos con tu permiso y te dice qué hacer en la tele y en el teléfono. El token de Home Assistant lo escribes en el teléfono, nunca en el chat.
+
+También sirve después: **«Ayúdame a elegir qué muestra la tele»**, **«La tele no se conecta»** o **«Desinstálalo»**. Lo que hace está escrito en [docs/ai-install.md](docs/ai-install.md) (en inglés).
+
+### A mano
+
+#### 1. Compilar
 
 ```sh
 git clone https://github.com/felipegodoycc/homeassistant-wallpaper.git
@@ -41,7 +66,7 @@ export ANDROID_HOME=~/Android/Sdk   # la ruta de tu SDK
 ./gradlew assembleDebug
 ```
 
-### 2. Conectarse a la tele
+#### 2. Conectarse a la tele
 
 En la tele, abre Ajustes > Sistema > Información y presiona siete veces **Compilación del SO de Android TV**. Luego entra a Sistema > Opciones para desarrolladores > **Depuración inalámbrica**, actívala y elige **Vincular dispositivo con código de vinculación**. Los nombres cambian según el equipo.
 
@@ -50,7 +75,7 @@ adb pair IP_DE_LA_TELE:PUERTO_DE_VINCULACION   # pide el código que muestra la 
 adb connect IP_DE_LA_TELE:PUERTO               # el puerto de la pantalla principal de Depuración inalámbrica, no el de vinculación
 ```
 
-### 3. Instalar y activar
+#### 3. Instalar y activar
 
 Google TV no muestra salvapantallas de terceros en sus ajustes, así que se activa por ADB.
 
@@ -64,7 +89,7 @@ adb shell settings put secure screensaver_enabled 1
 
 Al terminar, apaga la Depuración inalámbrica.
 
-### 4. Conectar Home Assistant
+#### 4. Conectar Home Assistant
 
 1. En Home Assistant, crea un usuario para la tele sin permisos de administrador. Entra con ese usuario y crea un token de acceso de larga duración en Perfil > Seguridad.
 2. Abre **HA Wallpaper** en la tele y escanea el QR con el teléfono.
@@ -75,9 +100,24 @@ Al terminar, apaga la Depuración inalámbrica.
 |---|---|---|
 | ![Elegir un tema](docs/img/es/telefono-tema.jpg) | ![Sensores de consumo y ambientes](docs/img/es/telefono-dispositivos.jpg) | ![Buscador de dispositivos](docs/img/es/telefono-buscador.jpg) |
 
-Para cambiar algo después, abre la app y escanea el código otra vez. No hay que repetir el token.
-
 El salvapantallas aparece cuando la tele queda inactiva. Muchos equipos tienen además la opción Iniciar ahora en los ajustes del protector de pantalla.
+
+## Cambiar los ajustes después
+
+Abre **HA Wallpaper** desde las aplicaciones de la tele. No hay que repetir el token.
+
+| | Desde el teléfono | Con el control remoto |
+|---|---|---|
+| Cómo | Escanea el QR | Elige **Ajustar con el control** |
+| Tema, diseño de Cielo, afuera, alternar, brillo de noche, idioma y reloj | Sí | Sí |
+| Ambientes, dispositivos, nombres, íconos, avisos y sensores de consumo | Sí | No |
+| Guardar | Al tocar **Guardar en la tele** | Solo, con cada cambio |
+
+![Menú del control remoto sobre el salvapantallas, con tema, diseño, afuera, brillo, idioma y formato de hora](docs/img/es/cielo-menu.jpg)
+
+En el menú, arriba y abajo eligen la fila, izquierda y derecha la cambian, y Atrás lo cierra. El botón aparece cuando la tele está conectada a Home Assistant.
+
+**El QR deja de servir cuando sales de la app.** Por seguridad, la página del teléfono solo existe mientras la app está abierta, y cada vez que se abre usa una dirección nueva. Si el teléfono dice que la tele no responde, abre la app y escanea el código nuevo; un enlace o favorito antiguo no funciona. Los cambios que no hayas guardado se pierden.
 
 ## Volver atrás o desinstalar
 
@@ -120,12 +160,16 @@ El clima usa la ubicación de la entidad de Home Assistant. Para otra ciudad, ag
 - Un ciclo completo de lavadora, de principio a fin.
 - Lugares donde el sol no sale o no se pone durante días.
 
-Si la pruebas en otro equipo, abre un issue con el modelo, la versión de Android y lo que pasó. Quita tokens, direcciones y nombres de los pantallazos.
+### ¿La probaste en otro equipo?
+
+[Completa el reporte de equipo](https://github.com/felipegodoycc/homeassistant-wallpaper/issues/new?template=device-report.yml), **aunque todo haya funcionado**. Pide el modelo, la versión de Android y lo que probaste, y con eso completamos esta tabla. Si prefieres, manda un pull request que agregue tu equipo a la tabla en los dos README, con los mismos datos en la descripción.
+
+Quita tokens, direcciones y nombres de los pantallazos.
 
 ## Seguridad
 
 - El token queda en el almacenamiento privado de la app en la tele. La app no lo cifra y nunca lo devuelve a la página del teléfono.
-- La página del teléfono usa HTTP en tu red local, así que **el token viaja sin cifrar mientras la configuras**. Usa una red de confianza. La página exige el código aleatorio del QR y solo existe mientras la app está abierta.
+- La página del teléfono usa HTTP en tu red local, así que **el token viaja sin cifrar mientras la configuras**. Usa una red de confianza. La página exige el código aleatorio del QR, que cambia cada vez que se abre la app y deja de servir al salir.
 - Si la dirección de tu Home Assistant empieza con `http://`, esa conexión tampoco va cifrada.
 - La app solo lee, pero un token de Home Assistant puede hacer todo lo que pueda su usuario. Por eso conviene un usuario aparte sin permisos de administrador.
 - Quien vea la tele verá lo que elijas, incluidos los títulos de los eventos.

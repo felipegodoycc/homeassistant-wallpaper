@@ -1,6 +1,14 @@
-# Guide for contributors and AI assistants
+# Guide for AI assistants and contributors
 
-Helping someone **install or configure** the app? Follow [docs/ai-install.md](docs/ai-install.md) instead. This file is about changing the code.
+## Start here: what does the person need?
+
+Most people who open this folder want the app on their TV, not to change the code.
+
+- **Install, connect, configure, fix or uninstall it:** read [docs/ai-install.md](docs/ai-install.md) completely and follow "For the assistant". Guide them step by step, in their language, starting with its step 1. Do not change the code or commit anything.
+- **Change the code:** use the rest of this file.
+- **Not clear, or they only greet you:** say in one or two sentences what this is and ask whether they want to install it, configure one already installed, or work on the code.
+
+Never ask for the Home Assistant token, in any of these cases.
 
 ## What it is
 
@@ -38,6 +46,10 @@ Run the first two before proposing a change. If you change how something looks, 
 - **Clean every configuration with `limpiar`** and keep old configurations working.
 - Do not change `applicationId`: people would lose their configuration.
 - No real names, addresses, tokens or calendars in tests, images, commits or issues.
+
+## Add a tested device
+
+Update "Tested on" in `README.md` and `README.es.md` with what the person really tried. Do not turn "it should work" into "tested".
 
 ## Add a language
 

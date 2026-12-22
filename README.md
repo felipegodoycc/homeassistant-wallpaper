@@ -22,17 +22,42 @@ A screensaver for Google TV that shows your home from Home Assistant. It is read
 | ![Aquarium](docs/img/en/acuario.jpg) **Aquarium**: each device is an animal | ![Neon](docs/img/en/neon.jpg) **Neon**: signs that light up with your devices |
 | ![Quartz](docs/img/en/cuarzo.jpg) **Quartz**: an 80s digital clock | ![Quartz at night](docs/img/en/cuarzo-noche.jpg) **Quartz** at night |
 
-The first image is **Sky**, which has three layouts: Light, Normal and Dense. All images show a made-up home.
+### Sky layouts
 
-You can choose up to 6 rooms and 24 devices. What does not fit takes turns every 30 seconds.
+The first image is **Sky** in its Normal layout. Sky is the only theme with a choice of layout; the others always fit 3 rooms and 8 devices.
+
+| Light | Normal | Dense |
+|---|---|---|
+| ![Light layout](docs/img/en/cielo-ligera.jpg) | ![Normal layout](docs/img/en/cielo.jpg) | ![Dense layout](docs/img/en/cielo-densa.jpg) |
+| A large clock, 3 rooms and alerts. Devices are not listed, but their alerts still appear | 3 rooms and 8 devices | 6 rooms and 15 devices |
+
+You can choose up to 6 rooms and 24 devices with any theme. What does not fit takes turns every 30 seconds, and anything with an alert stays on screen.
+
+All images show a made-up home.
 
 ## Install
 
 You need a TV or streaming device with Android 11 or later, Home Assistant, and a computer on the same network with [ADB](https://developer.android.com/tools/releases/platform-tools). There is no prebuilt APK yet, so you also need JDK 21 and the Android SDK.
 
-**Prefer to have an AI assistant guide you?** Copy the prompt in [docs/ai-install.md](docs/ai-install.md).
+There are two ways to do it: with an AI assistant, or by hand with the steps below.
 
-### 1. Build
+### With an AI assistant
+
+Clone the repository on a computer on the same network as the TV, and open the folder with Claude Code, Codex or another assistant that reads `AGENTS.md`:
+
+```sh
+git clone https://github.com/felipegodoycc/homeassistant-wallpaper.git
+cd homeassistant-wallpaper
+claude   # or: codex
+```
+
+If it asks whether you trust the folder, accept: otherwise it does not read the instructions. Then write, in your language: **"Help me install this on my TV"**. It checks what your computer is missing, runs the commands with your permission and tells you what to do on the TV and the phone. You type the Home Assistant token on your phone, never in the chat.
+
+It can also help later: **"Help me choose what the TV shows"**, **"The TV does not connect"** or **"Uninstall it"**. What it does is written in [docs/ai-install.md](docs/ai-install.md).
+
+### By hand
+
+#### 1. Build
 
 ```sh
 git clone https://github.com/felipegodoycc/homeassistant-wallpaper.git
@@ -41,7 +66,7 @@ export ANDROID_HOME=~/Android/Sdk   # your SDK path
 ./gradlew assembleDebug
 ```
 
-### 2. Connect to the TV
+#### 2. Connect to the TV
 
 On the TV, open Settings > System > About and press **Android TV OS build** seven times. Then open System > Developer options > **Wireless debugging**, turn it on and choose **Pair device with pairing code**. Menu names vary by device.
 
@@ -50,7 +75,7 @@ adb pair TV_IP:PAIRING_PORT      # asks for the code on the TV
 adb connect TV_IP:PORT           # the port on the main Wireless debugging screen, not the pairing one
 ```
 
-### 3. Install and activate
+#### 3. Install and activate
 
 Google TV does not list third-party screensavers in its settings, so it is activated with ADB.
 
@@ -64,7 +89,7 @@ adb shell settings put secure screensaver_enabled 1
 
 Turn Wireless debugging off when you finish.
 
-### 4. Connect Home Assistant
+#### 4. Connect Home Assistant
 
 1. In Home Assistant, create a user for the TV without administrator rights. Sign in as that user and create a long-lived access token in Profile > Security.
 2. Open **HA Wallpaper** on the TV and scan the QR code with your phone.
@@ -75,9 +100,24 @@ Turn Wireless debugging off when you finish.
 |---|---|---|
 | ![Choosing a theme](docs/img/en/telefono-tema.jpg) | ![Power sensors and rooms](docs/img/en/telefono-dispositivos.jpg) | ![Device search](docs/img/en/telefono-buscador.jpg) |
 
-To change something later, open the app and scan the code again. You do not need the token again.
-
 The screensaver starts when the TV is idle. Many devices also have a Start now option in the screensaver settings.
+
+## Change the settings later
+
+Open **HA Wallpaper** from the TV's apps. You do not need the token again.
+
+| | From the phone | With the remote |
+|---|---|---|
+| How | Scan the QR code | Choose **Adjust with the remote** |
+| Theme, Sky layout, outside, taking turns, night brightness, language and clock | Yes | Yes |
+| Rooms, devices, names, icons, alerts and power sensors | Yes | No |
+| Saving | When you tap **Save to the TV** | Automatic, with each change |
+
+![Remote control menu over the wallpaper, with theme, layout, outside, brightness, language and time format](docs/img/en/cielo-menu.jpg)
+
+In the menu, up and down choose a row, left and right change it, and Back closes it. The button appears once the TV is connected to Home Assistant.
+
+**The QR code stops working when you leave the app.** For security, the phone page only exists while the app is open, and each time it opens it uses a new address. If the phone says the TV is not responding, open the app and scan the new code; an old link or bookmark will not work. Changes you had not saved are lost.
 
 ## Go back or uninstall
 
@@ -120,12 +160,16 @@ Weather uses the location of the Home Assistant entity. For another city, add an
 - A complete washer cycle from start to finish.
 - Places where the sun does not rise or set for days.
 
-If you try it on something else, open an issue with the model, Android version and what happened. Remove tokens, addresses and names from screenshots.
+### Did you try it on another device?
+
+Please [fill in the device report](https://github.com/felipegodoycc/homeassistant-wallpaper/issues/new?template=device-report.yml), **even if everything worked**. It asks for the model, Android version and what you tried, and we use it to complete this table. If you prefer, send a pull request that adds your device to the table in both READMEs, with the same details in its description.
+
+Remove tokens, addresses and names from screenshots.
 
 ## Security
 
 - The token is stored in the app's private storage on the TV. It is not encrypted by the app and is never sent back to the phone page.
-- The phone page uses plain HTTP on your local network, so **the token travels unencrypted while you set it up**. Use a network you trust. The page needs the random code in the QR and only exists while the app is open.
+- The phone page uses plain HTTP on your local network, so **the token travels unencrypted while you set it up**. Use a network you trust. The page needs the random code in the QR, which changes each time the app opens and stops working when you leave it.
 - If your Home Assistant address starts with `http://`, that connection is not encrypted either.
 - The app only reads, but a Home Assistant token can do whatever its user can. That is why a separate user without administrator rights is recommended.
 - Anyone who can see the TV can see what you choose, including calendar event titles.
