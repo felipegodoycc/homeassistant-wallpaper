@@ -40,7 +40,7 @@ Run the first two before proposing a change. If you change how something looks, 
 ## Rules
 
 - **Read-only.** Never call a Home Assistant service that changes something. `calendar.get_events` is the only service used.
-- **Look after the screen.** Nothing bright may stay in the same place. Keep the movement, the change of side and the night brightness limit.
+- **Look after the screen.** Nothing bright may stay in the same place. Keep the shift and change of side every 10 minutes and the night brightness limit. Do not move content while it is visible: people are reading it.
 - **Never expose the token**: not in `/datos`, logs, errors or images.
 - **Escape every text that comes from Home Assistant** (`esc`) before putting it in HTML or SVG.
 - **Clean every configuration with `limpiar`** and keep old configurations working.

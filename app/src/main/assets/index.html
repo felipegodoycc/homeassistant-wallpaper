@@ -342,7 +342,8 @@ function conectar(url,token,guardada){
 }
 // hora, cielo alto, medio, horizonte, oscurecimiento
 const sky=[[0,'0b1030','141a45','2a2658',1],[5.3,'131a48','32306e','6b4a80',.73],[6.8,'2f4f8f','8a6596','d58272',.08],[9,'1f66a6','3d86b8','6fa3b5',0],[14,'1a62ab','2f7fbd','5b9fbe',0],[18.500,'2a5a9c','6c78a6','bd8a7c',0],[20.700,'343a80','94527f','d9694f',.08],[22,'151a4a','35296a','5d3a70',.68],[24,'0b1030','141a45','2a2658',1]];
-let dibujada='';
+const QUIETA=600000; // cada cuánto se corre y cambia de lado todo, para cuidar la pantalla; entremedio no se mueve
+let dibujada='',lugarN=Math.floor(Date.now()/QUIETA);
 const rgb=h=>[0,2,4].map(i=>parseInt(h.substr(i,2),16));
 function draw(){
  const d=new Date(),m=d.getHours()*60+d.getMinutes(),h=Date.now()<verNoche?0:Date.now()<verDia?13:horaCielo(m/60,estados.get('sun.sun'));
@@ -360,8 +361,7 @@ function draw(){
  const day=h>6.500&&h<20.900,p=day?(h-6.500)/14.400:((h+24-20.900)%24)/9.600;
  $('sun').style.left=p*100+'%';$('sun').style.top=100-Math.sin(p*Math.PI)*85+'%';
  $('sun').style.background=`radial-gradient(circle,${day?'rgba(255,226,180,.55),rgba(255,200,150,.18) 35%':'rgba(190,200,255,.22),rgba(150,160,255,.07) 35%'},transparent 70%)`;
- const q=Date.now()/60000;
- $('escena').style.transform=$('home').style.transform=`translate(${Math.round(Math.sin(q/3)*40)}px,${Math.round(Math.cos(q/4.300)*36)}px)`;
+ $('escena').style.transform=$('home').style.transform=`translate(${Math.round(Math.sin(lugarN*2.4)*40)}px,${Math.round(Math.cos(lugarN*1.7)*36)}px)`;
 }
 // Alterna lo que no cabe a la vez, fundiendo solo lo que cambia.
 function girar(){
@@ -369,10 +369,10 @@ function girar(){
  const ms=matchMedia('(prefers-reduced-motion:reduce)').matches?0:700,fundir=(a,b)=>document.querySelectorAll(giran).forEach(x=>x.animate({opacity:[a,b]},{duration:ms,fill:'forwards'}));
  girando=true;fundir(1,0);setTimeout(()=>{girando=false;turno++;pintar();if(giran)fundir(0,1)},ms);
 }
-function side(){const v=[$('home'),$('escena')];v.forEach(x=>x.classList.add('away'));setTimeout(()=>{$('home').classList.toggle('flip');draw();v.forEach(x=>x.classList.remove('away'))},1200)}
+function side(){const v=[$('home'),$('escena')];v.forEach(x=>x.classList.add('away'));setTimeout(()=>{lugarN++;$('home').classList.toggle('flip');draw();v.forEach(x=>x.classList.remove('away'))},1200)}
 function fit(){const f=$('frame'),s=Math.min(f.clientWidth/1920,f.clientHeight/1080);$('tv').style.transform=`translate(${(f.clientWidth-1920*s)/2}px,${(f.clientHeight-1080*s)/2}px) scale(${s})`}
 const ro=new ResizeObserver(fit);ro.observe($('frame'));
 pintar();draw();fit();setInterval(draw,5000);
 let minuto=0;setInterval(()=>{const m=Math.floor(Date.now()/6e4);if(m!==minuto){minuto=m;pintar()}},5000); // los tiempos restantes corren solos
-setInterval(side,600000);setInterval(girar,30000);
+setInterval(side,QUIETA);setInterval(girar,30000);
 </script></body></html>

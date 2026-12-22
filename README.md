@@ -9,7 +9,7 @@ A screensaver for Google TV that shows your home from Home Assistant. It is read
 - **Alerts first.** A door left open or a low battery stands out and stays on screen.
 - **Set up from your phone.** Scan a QR code, pick rooms and devices, and watch the TV change as you choose. Theme, layout, weather, brightness and language can also be changed with the remote.
 - **Weather, calendar, 24-hour history and power use**, all from entities you already have.
-- **Built to look after the screen.** Content moves and swaps sides, and brightness is adjustable and drops at night.
+- **Built to look after the screen.** Every 10 minutes everything fades, shifts and swaps sides; in between it stays still so you can read it. The brightness is adjustable and drops at night.
 - **English and Spanish**, Celsius or Fahrenheit, 24 or 12-hour clock.
 
 ## Themes
