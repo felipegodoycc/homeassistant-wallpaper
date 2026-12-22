@@ -104,18 +104,20 @@ The screensaver starts when the TV is idle. Many devices also have a Start now o
 
 ## Change the settings later
 
-Open **HA Wallpaper** from the TV's apps. You do not need the token again.
+**The quick way:** while the wallpaper is showing, press OK on the remote. The settings menu opens over it. Back closes the menu, and any other button leaves the wallpaper as usual. If you do not touch anything for a minute, the menu closes by itself.
+
+For everything else, open **HA Wallpaper** from the TV's apps. You do not need the token again.
 
 | | From the phone | With the remote |
 |---|---|---|
-| How | Scan the QR code | Choose **Adjust with the remote** |
+| How | Open the app and scan the QR code | Press OK on the wallpaper, or choose **Adjust with the remote** in the app |
 | Theme, Sky layout, outside, taking turns, day and night brightness, language and clock | Yes | Yes |
 | Rooms, devices, names, icons, alerts and power sensors | Yes | No |
 | Saving | When you tap **Save to the TV** | Automatic, with each change |
 
 ![Remote control menu over the wallpaper, with theme, layout, outside, brightness, language and time format](docs/img/en/cielo-menu.jpg)
 
-In the menu, up and down choose a row, left and right change it, and Back closes it. The button appears once the TV is connected to Home Assistant.
+In the menu, up and down choose a row, left and right change it, and Back closes it. The app's button appears once the TV is connected to Home Assistant.
 
 **The QR code stops working when you leave the app.** For security, the phone page only exists while the app is open, and each time it opens it uses a new address. If the phone says the TV is not responding, open the app and scan the new code; an old link or bookmark will not work. Changes you had not saved are lost.
 

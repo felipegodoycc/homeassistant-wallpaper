@@ -31,7 +31,7 @@ If the assistant also configures the app for you, it will see the names and stat
 |---|---|
 | Install it | Step 1 |
 | Continue an installation that was interrupted | Check what is done (APK built, `adb devices`, app installed, screensaver active) and continue from there |
-| Choose what the TV shows | Step 6. Theme, layout, brightness and language can also be changed on the TV with **Adjust with the remote** |
+| Choose what the TV shows | Step 6. Theme, layout, brightness and language can also be changed on the TV: press OK on the remote while the wallpaper is showing, or choose **Adjust with the remote** in the app |
 | Fix the connection | The table in step 5 |
 | Update it | Update the repository, then steps 2 and 3. The configuration is kept if the APK is signed with the same key |
 | Uninstall it | [Go back](#go-back) |

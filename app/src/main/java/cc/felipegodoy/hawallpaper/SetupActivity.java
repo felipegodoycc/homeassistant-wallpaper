@@ -100,21 +100,12 @@ public class SetupActivity extends Activity {
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
-        String key = null;
-        if (menu && house != null) switch (event.getKeyCode()) {
-            case KeyEvent.KEYCODE_DPAD_UP: key = "up"; break;
-            case KeyEvent.KEYCODE_DPAD_DOWN: key = "down"; break;
-            case KeyEvent.KEYCODE_DPAD_LEFT: key = "left"; break;
-            case KeyEvent.KEYCODE_DPAD_RIGHT:
-            case KeyEvent.KEYCODE_DPAD_CENTER:
-            case KeyEvent.KEYCODE_ENTER: key = "right"; break;
-        }
+        String key = menu && house != null ? HouseView.menuKey(event) : null;
         if (key == null) return super.dispatchKeyEvent(event);
         if (event.getAction() == KeyEvent.ACTION_DOWN) {
             stayAwake();
             HouseView source = house;
-            boolean ok = event.getKeyCode() == KeyEvent.KEYCODE_DPAD_CENTER || event.getKeyCode() == KeyEvent.KEYCODE_ENTER;
-            if (!ok || event.getRepeatCount() == 0) source.key(key, config -> {
+            if (!HouseView.isOk(event) || event.getRepeatCount() == 0) source.key(key, config -> {
                 // Si el teléfono tomó el control, manda lo del teléfono.
                 if (menu && house == source)
                     getSharedPreferences("ha", MODE_PRIVATE).edit().putString("config", config).apply();

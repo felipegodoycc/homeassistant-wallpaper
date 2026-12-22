@@ -104,18 +104,20 @@ El salvapantallas aparece cuando la tele queda inactiva. Muchos equipos tienen a
 
 ## Cambiar los ajustes después
 
-Abre **HA Wallpaper** desde las aplicaciones de la tele. No hay que repetir el token.
+**Lo más rápido:** mientras se ve el salvapantallas, presiona OK en el control. El menú de ajustes se abre encima. Atrás lo cierra, y cualquier otro botón sale del salvapantallas como siempre. Si no tocas nada durante un minuto, el menú se cierra solo.
+
+Para todo lo demás, abre **HA Wallpaper** desde las aplicaciones de la tele. No hay que repetir el token.
 
 | | Desde el teléfono | Con el control remoto |
 |---|---|---|
-| Cómo | Escanea el QR | Elige **Ajustar con el control** |
+| Cómo | Abre la app y escanea el QR | Presiona OK sobre el salvapantallas, o elige **Ajustar con el control** en la app |
 | Tema, diseño de Cielo, afuera, alternar, brillo de día y de noche, idioma y reloj | Sí | Sí |
 | Ambientes, dispositivos, nombres, íconos, avisos y sensores de consumo | Sí | No |
 | Guardar | Al tocar **Guardar en la tele** | Solo, con cada cambio |
 
 ![Menú del control remoto sobre el salvapantallas, con tema, diseño, afuera, brillo, idioma y formato de hora](docs/img/es/cielo-menu.jpg)
 
-En el menú, arriba y abajo eligen la fila, izquierda y derecha la cambian, y Atrás lo cierra. El botón aparece cuando la tele está conectada a Home Assistant.
+En el menú, arriba y abajo eligen la fila, izquierda y derecha la cambian, y Atrás lo cierra. El botón de la app aparece cuando la tele está conectada a Home Assistant.
 
 **El QR deja de servir cuando sales de la app.** Por seguridad, la página del teléfono solo existe mientras la app está abierta, y cada vez que se abre usa una dirección nueva. Si el teléfono dice que la tele no responde, abre la app y escanea el código nuevo; un enlace o favorito antiguo no funciona. Los cambios que no hayas guardado se pierden.
 

@@ -3,6 +3,7 @@ package cc.felipegodoy.hawallpaper;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.view.KeyEvent;
 import android.view.ViewGroup;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
@@ -56,6 +57,23 @@ final class HouseView extends WebView {
     void show(String newConfig) {
         config = newConfig;
         if (ready) evaluateJavascript("mostrar(" + quoted() + ")", null);
+    }
+
+    static boolean isOk(KeyEvent event) {
+        return event.getKeyCode() == KeyEvent.KEYCODE_DPAD_CENTER || event.getKeyCode() == KeyEvent.KEYCODE_ENTER;
+    }
+
+    /** El nombre que usa el menú para la tecla, o null si no es suya. */
+    static String menuKey(KeyEvent event) {
+        switch (event.getKeyCode()) {
+            case KeyEvent.KEYCODE_DPAD_UP: return "up";
+            case KeyEvent.KEYCODE_DPAD_DOWN: return "down";
+            case KeyEvent.KEYCODE_DPAD_LEFT: return "left";
+            case KeyEvent.KEYCODE_DPAD_RIGHT:
+            case KeyEvent.KEYCODE_DPAD_CENTER:
+            case KeyEvent.KEYCODE_ENTER: return "right";
+            default: return null;
+        }
     }
 
     void menu(boolean open) {

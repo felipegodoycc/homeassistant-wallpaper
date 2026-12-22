@@ -16,7 +16,7 @@ An Android `DreamService` that shows a local web page in a `WebView`. The page t
 
 | Path (`app/src/main/`) | Role |
 |---|---|
-| `java/.../HouseDream.java`, `HouseView.java` | The screensaver and its WebView |
+| `java/.../HouseDream.java`, `HouseView.java` | The screensaver, its WebView and the OK button's menu |
 | `java/.../SetupActivity.java` | The app's screen on the TV: QR, preview, remote control menu |
 | `java/.../SetupServer.java` | The local HTTP server for the phone page |
 | `assets/index.html` | The wallpaper: layout, WebSocket, movement and brightness |
