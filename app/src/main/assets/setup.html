@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HA Wallpaper</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0 auto;max-width:640px;padding:20px 16px 110px;background:#141a45;background-attachment:fixed;color:#f3f4f6;font:17px/1.45 system-ui,sans-serif}
+h1{font-size:30px;line-height:1.1;margin:8px 0 6px}h2{font-size:22px;margin:34px 0 4px}p{margin:4px 0 12px;color:#c9cde0}
+label{display:block;margin:12px 0;font-size:15px;color:#c9cde0}
+input,select,button{font:inherit;font-size:17px;min-height:48px;border:0;border-radius:14px;padding:0 14px;color:#f3f4f6;background:#2a3166}
+input,select{display:block;width:100%;margin-top:5px}
+input[type=range]{padding:0;background:none;accent-color:#ff9270}
+button{font-weight:600;cursor:pointer}
+.si{background:#f4f6fa;color:#141a28}
+.elige{width:100%;margin-top:5px;padding:10px 14px;text-align:left;font-weight:500;overflow-wrap:anywhere}
+.caja{background:#1e2558;border-radius:20px;padding:4px 16px;margin:12px 0}
+summary{min-height:56px;padding:14px 0;font-weight:600;cursor:pointer;overflow-wrap:anywhere}
+summary span{display:block;font-weight:400;font-size:15px;color:#c9cde0}
+.fila{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.fila button{flex:1 1 90px}.dos button{flex-basis:40%}
+.fila [aria-pressed=true]{background:#f4f6fa;color:#141a28}
+#pie{position:fixed;inset:auto 0 0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#0b1030}
+#pie button{display:block;width:100%;max-width:608px;margin:auto}
+#aviso{position:sticky;top:8px;z-index:1;background:#ff9270;color:#2a0d04;border-radius:14px;padding:12px 14px;margin:0 0 12px}
+#aviso.bien{background:#f4f6fa;color:#141a28}
+dialog{width:min(640px,100vw);max-width:none;height:100dvh;max-height:none;margin:0 auto;border:0;padding:0 16px 24px;background:#141a45;color:inherit;overscroll-behavior:contain}
+#cabeza{position:sticky;top:0;z-index:1;margin:0 -16px;padding:12px 16px 4px;background:#0b1030}
+#barra{display:flex;align-items:center;justify-content:space-between;gap:12px}#barra h2{margin:0;font-size:20px}
+#campo{display:flex;align-items:center;margin:10px 0;padding:0 4px 0 14px;background:#f4f6fa;color:#141a28;border-radius:14px;border:3px solid transparent}
+#campo:focus-within{border-color:#ff9270}
+#campo svg{width:22px;flex:none;fill:none;stroke:#4a5170;stroke-width:2.4;stroke-linecap:round}
+#campo input{flex:1;margin:0;background:none;color:inherit;outline:0;padding:0 10px;caret-color:#c8431b;font-weight:500}
+#campo input::placeholder{color:#5b6280;font-weight:400}
+#campo button{background:none;color:#141a28;font-size:15px;padding:0 10px}
+#tipos{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none}
+#tipos button{flex:none;min-height:44px;border-radius:22px;font-size:15px}
+#tipos [aria-pressed=true]{background:#f4f6fa;color:#141a28}
+#cuenta{margin:4px 0 8px;font-size:15px}
+#lista h3{font-size:16px;margin:22px 0 4px;color:#c9cde0}
+#lista [data-id]{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;text-align:left;margin:6px 0;padding:8px 14px;font-weight:500;background:#1e2558}
+#lista [data-id][aria-current]{outline:2px solid #f4f6fa}
+#lista b{flex:1;font-weight:500;overflow-wrap:anywhere}#lista small{display:block;font-size:13px;color:#c9cde0;font-weight:400}
+#lista mark{background:#ff9270;color:#2a0d04;border-radius:4px}
+#lista span{flex:0 1 auto;max-width:42%;text-align:right;font-size:15px;font-weight:400;color:#c9cde0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lista .mas{width:100%;margin-top:14px}
+:focus-visible{outline:3px solid #ff9270;outline-offset:2px}
+</style></head><body>
+<h1 data-t="Tu casa en la tele"></h1>
+<div id="aviso" role="status" hidden></div>
+<details id="plegado" class="caja" open><summary data-t="Conexión con Home Assistant"></summary><form id="conexion"><p data-t="Usa un token de un usuario de Home Assistant sin permisos de administrador."></p>
+<label><span data-t="Dirección de Home Assistant"></span><input id="url" name="url" type="url" required placeholder="http://homeassistant.local:8123"></label>
+<label><span data-t="Token de acceso de larga duración"></span><input id="token" name="token" type="password" autocomplete="off"></label>
+<button class="si" data-t="Probar y conectar"></button><p></p></form></details>
+<p id="vivo" data-t="Los cambios se ven al instante en la tele. Solo quedan cuando los guardas." hidden></p>
+<main id="casa" hidden></main>
+<div id="pie" hidden><button id="guardar" class="si" data-t="Guardar en la tele"></button></div>
+<dialog id="buscador" aria-labelledby="queBusco"><div id="cabeza">
+<div id="barra"><h2 id="queBusco"></h2><button id="cerrar" type="button" data-t="Cerrar"></button></div>
+<div id="campo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.500 15.500 21 21"/></svg>
+<input id="busca" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" data-ta="Buscar por nombre" data-tp="Escribe un nombre, como cocina"><button id="borra" type="button" data-t="Borrar" hidden></button></div>
+<div id="tipos"></div><p id="cuenta" role="status"></p></div>
+<div id="lista"></div></dialog>
+<script src="CODIGO/idiomas.js"></script><script src="CODIGO/casa.js"></script><script src="CODIGO/setup.js"></script>
+</body></html>

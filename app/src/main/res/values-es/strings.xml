@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="adjust">Ajustar con el control</string>
+    <string name="same_network">El teléfono, la tele y Home Assistant deben estar en la misma red o tener acceso entre sí.</string>
+    <string name="checking">Comprobando la conexión…</string>
+    <string name="not_connected">Sin conectar</string>
+    <string name="scan_configure">Escanea el código con tu teléfono para elegir qué se ve en la tele.</string>
+    <string name="scan_connect">Escanea el código con tu teléfono para conectar Home Assistant. Después podrás elegir qué mostrar.</string>
+    <string name="scan_fix">Escanea el código con tu teléfono para corregir la conexión.</string>
+    <string name="no_network">Sin conexión de red</string>
+    <string name="connected">Conectado a Home Assistant</string>
+    <string name="no_connection">Sin conexión</string>
+    <string name="saved">Guardado</string>
+    <string name="preview">Vista previa sin guardar</string>
+    <string name="connect_failed">No se pudo conectar con esa dirección desde la tele.</string>
+    <string name="check_connection">Revisa la dirección y el token.</string>
+    <string name="save_failed">No se pudo guardar.</string>
+    <string name="token_rejected">Home Assistant rechazó el token.</string>
+</resources>

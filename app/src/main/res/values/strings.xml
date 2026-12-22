@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="adjust">Adjust with the remote</string>
+    <string name="same_network">Your phone, the TV and Home Assistant must be on the same network or able to reach each other.</string>
+    <string name="checking">Checking the connection…</string>
+    <string name="not_connected">Not connected</string>
+    <string name="scan_configure">Scan the code with your phone to choose what the TV shows.</string>
+    <string name="scan_connect">Scan the code with your phone to connect Home Assistant. Then you can choose what to show.</string>
+    <string name="scan_fix">Scan the code with your phone to fix the connection.</string>
+    <string name="no_network">No network connection</string>
+    <string name="connected">Connected to Home Assistant</string>
+    <string name="no_connection">No connection</string>
+    <string name="saved">Saved</string>
+    <string name="preview">Preview, not saved</string>
+    <string name="connect_failed">The TV could not connect to that address.</string>
+    <string name="check_connection">Check the address and the token.</string>
+    <string name="save_failed">Could not save.</string>
+    <string name="token_rejected">Home Assistant rejected the token.</string>
+</resources>

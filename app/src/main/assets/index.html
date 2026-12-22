@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HA Wallpaper</title>
+<style>
+@font-face{font-family:Figtree;src:url(figtree.ttf);font-weight:400 600}
+@font-face{font-family:Jersey;src:url(jersey10.ttf)}
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#16181d;color:#eceef2;font:16px/1.5 Figtree,system-ui,sans-serif}
+#frame{position:relative;width:100vw;height:100vh;overflow:hidden;background:#000}
+#tv{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;color:#f3f4f6}
+#sun{position:absolute;width:1100px;height:1100px;margin:-550px;border-radius:50%}
+#dim{position:absolute;inset:0;background:#000;pointer-events:none}
+#escena{position:absolute;inset:0;width:1920px;height:1080px;overflow:visible;transition:opacity 1.2s;font-family:Figtree}
+#escena.away{opacity:0}
+.accs{display:contents}
+#home{position:absolute;inset:90px;display:grid;grid-template:minmax(0,1fr)/640px 1fr;gap:70px;transition:opacity 1.2s}
+#home.flip{grid-template-columns:1fr 640px}
+#home.flip #now{order:2}
+#home.away{opacity:0}
+#now{display:flex;flex-direction:column}
+#clock{font-size:250px;line-height:.85;font-weight:500;letter-spacing:-.045em;font-variant-numeric:tabular-nums;margin-left:-10px}
+#date{font-size:42px;margin-top:34px}
+#status{font-size:46px;line-height:1.2;font-weight:600;margin-top:auto}
+#out{display:flex;align-items:flex-end;gap:26px;margin-top:auto}
+#out b{font-size:130px;line-height:.8;font-weight:500;letter-spacing:-.03em}
+#out i{font-style:normal}
+#out span{font-size:32px;line-height:1.25}
+#tiles{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:316px repeat(4,minmax(0,1fr));gap:18px}
+.t{background:rgba(8,12,24,.34);border-radius:30px}
+.rooms{grid-column:1/-1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:inherit}
+.room{padding:30px 32px;display:flex;flex-direction:column;border-radius:44px}
+.room h2{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:32px;font-weight:500;margin:0}
+.room b{font-size:104px;line-height:1;font-weight:500;letter-spacing:-.04em;margin-top:auto}
+.room p{font-size:28px;margin:10px 0 0}
+.acc{grid-column:span 3;display:flex;align-items:center;gap:24px;padding:0 30px}
+.acc svg{width:54px;height:54px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.acc h2,.acc p{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.acc h2{font-size:31px;line-height:1.2;font-weight:600;margin:0}
+.acc p{font-size:27px;line-height:1.25;margin:2px 0 0}
+.warn{background:#ffe2a6;color:#33260d}
+#status.alerta::before{content:'!';display:inline-grid;place-items:center;width:1.25em;height:1.25em;margin-right:.45em;border-radius:50%;background:#ffd88f;color:#2b2110;line-height:1}
+.on{background:rgba(244,246,250,.86);color:#141a28}
+/* Densa: columna angosta a un lado y tres columnas de dispositivos. */
+.densa #home{grid-template-columns:400px 1fr;gap:50px}
+.densa #home.flip{grid-template-columns:1fr 400px}
+.densa #clock{font-size:160px;margin-left:-6px}
+.densa #date{font-size:32px;margin-top:24px}
+.densa #status{font-size:36px}
+.densa #out{flex-direction:column-reverse;align-items:start;gap:20px}.densa #out b{font-size:96px}.densa #out span{font-size:25px}
+.densa #tiles{gap:16px}
+.densa .room{padding:20px 22px;border-radius:32px}
+.densa .room h2{font-size:26px}.densa .room b{font-size:66px}.densa .room p{font-size:23px;margin-top:6px}
+.densa .acc{grid-column:span 2;gap:18px;padding:0 22px;border-radius:26px}
+.densa .acc svg{width:44px;height:44px}
+.densa .acc h2{font-size:27px}.densa .acc p{font-size:24px}
+/* Ligera: la hora manda; abajo, una línea de temperaturas sin tarjetas. */
+.ligera #home,.ligera #home.flip{grid-template:auto auto 1fr auto/auto 1fr;gap:0 110px;justify-items:start}
+.ligera #now{display:contents}
+.ligera #clock,.ligera #date,.ligera #status{grid-column:1/-1}
+.ligera #clock{font-size:430px;margin-left:-18px}
+.ligera #date{font-size:56px;margin-top:44px}
+.ligera #status{align-self:start;font-size:54px;margin:44px 0 0;max-width:1400px}
+.ligera #status.alerta{background:#ffe2a6;color:#33260d;border-radius:30px;padding:16px 32px}
+.ligera #status.alerta::before{content:none}
+/* Muchos avisos: la hora cede espacio. */
+.ligera.largo #clock{font-size:250px;margin-left:-10px}
+.ligera.largo #status{font-size:40px;max-width:none;max-height:320px;overflow:hidden}
+.ligera #out{flex-direction:column-reverse;align-items:start;gap:22px;margin:0}
+.ligera #out span{font-size:36px;line-height:1.2}.ligera #out i{display:none}
+.ligera #out b,.ligera .room b{font-size:120px;line-height:.8;letter-spacing:-.03em;margin:0}
+.ligera #tiles{display:block}.ligera .rooms{display:flex;gap:110px}
+.ligera .room{background:none;padding:0;gap:22px}
+.ligera .room h2{font-size:36px;line-height:1.2;max-width:330px}
+.ligera #home.flip{grid-template-columns:1fr auto;justify-items:end;text-align:right}
+.ligera #home.flip #out{grid-area:4/2;align-items:end}.ligera #home.flip #tiles{grid-area:4/1}
+/* Clima: reemplaza el dato de afuera cuando hay pronóstico. */
+#out.clima{flex-direction:column;align-items:stretch;gap:20px}
+#out.clima p{font-size:32px;line-height:1.2;margin:0}
+.ahora{display:flex;align-items:center;gap:20px;white-space:nowrap}
+.ahora svg{width:116px;height:116px;margin:-8px 0;flex:none}
+#out.clima .ahora span{font-size:27px;line-height:1.35}
+.dias{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:18px 10px;text-align:center;font-size:26px;line-height:1.2}
+.dias svg{display:block;width:60px;height:60px;margin:6px auto}
+.dias small{font-size:inherit;opacity:.72;margin-left:8px}
+/* Muchos avisos: ceden los días. Lo que aún no quepa también está en las tarjetas. */
+.normal.largo .dias,.densa.largo .dias{display:none}
+.largo #now{gap:20px}.largo #status{overflow:hidden}.normal.largo #status{font-size:36px}.densa.largo #status{font-size:28px}.largo #out{flex:none}
+.densa #out.clima{gap:16px}.densa #out.clima p{font-size:26px}
+.densa .ahora{flex-wrap:wrap;gap:12px 18px}.densa .ahora svg{width:100px;height:100px}
+.densa #out.clima .ahora span{flex-basis:100%;font-size:25px}.densa .ahora br{display:none}.densa .ahora i{margin-left:14px}
+.densa .dias{font-size:24px;padding:14px 4px}.densa .dias svg{width:50px;height:50px}.densa .dias small{margin-left:5px}
+.densa .dias div:nth-child(n+5){display:none}
+.ligera #out.clima{align-items:start;gap:22px}.ligera #out.clima p{font-size:36px}
+.ligera #out.clima p i,.ligera .ahora span,.ligera .dias{display:none}
+.ligera .ahora{gap:20px}.ligera .ahora svg{width:124px;height:124px;margin:-14px 0}
+.ligera #home.flip #out.clima{align-items:end}
+/* Calendario: ocupa el lugar del pronóstico. */
+.agenda{padding:16px 24px;font-size:30px;line-height:1.3}
+.agenda div{display:flex;align-items:center;gap:18px;padding:7px 0}
+.agenda div::before{content:'';flex:none;width:8px;height:34px;border-radius:4px;background:var(--c)}
+.agenda time{flex:none;min-width:194px;opacity:.8;white-space:nowrap}
+.agenda strong{font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.agenda p{margin:6px 0}
+.normal.largo .agenda,.densa.largo .agenda,.tinta.largo .agenda{display:none}
+.densa .agenda{font-size:25px;padding:12px 18px}.densa .agenda div{display:grid;grid-template-columns:8px minmax(0,1fr);gap:0 14px}.densa .agenda div::before{grid-row:span 2;height:56px}.densa .agenda time{min-width:0!important}
+.ligera.solo #home{column-gap:0}
+.ligera .agenda{position:absolute;left:0;bottom:182px;width:1300px;background:none;padding:0;font-size:40px}.ligera #home.flip .agenda{left:auto;right:0}.ligera #home.flip .agenda div{justify-content:flex-end}
+.ligera .agenda div:nth-child(n+2),.ligera.largo .agenda{display:none}.ligera .agenda time{min-width:0!important}
+/* Temas con composición propia: hora y temperaturas en #now, dispositivos en una lista. */
+.tema #sun{display:none}
+.tema #out{display:block}
+.tema #tiles{display:block;height:100%}
+.tema .accs{display:grid;height:100%;grid-template-rows:repeat(8,minmax(0,1fr))}
+.tema .t{background:none;border-radius:0}
+.tema .on{color:#f7f8fa}.tema .warn{color:#ffd88f}
+.tema .acc{grid-column:auto;padding:0;gap:18px}
+.tema.largo #now{gap:0}
+.tema #status{flex:none;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.tinta #status{-webkit-line-clamp:6!important}
+/* Ficha de estado: contorno tenue si está apagado, rellena en color si está activo. */
+.tema .acc svg{width:58px;height:58px;padding:11px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(200,212,235,.28);stroke-width:1.8}
+.tema .on svg{background:#9fe0c4;color:#10251e;box-shadow:none}.tema .frio svg{background:#9ad4ff;color:#0d2236}.tema .calor svg{background:#ffb199;color:#38150b}
+.tema .warn svg{background:#ffd88f;color:#33260d;box-shadow:none}
+.tema .acc div{display:flex;flex:1;align-items:baseline;justify-content:space-between;gap:24px}
+.tema .acc h2{font-size:35px;font-weight:500}
+.tema .acc p{font-size:32px;margin:0;flex:0 1 auto}.tema .acc h2{flex:0 1 auto}
+.temps{display:flex;justify-content:space-between;gap:24px}
+.temps span{display:block;max-width:175px;font-size:30px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#out .temps b{display:flex;align-items:center;gap:12px;font-size:70px;line-height:1.1;letter-spacing:-.03em;white-space:nowrap}
+.temps svg{width:70px;height:70px;flex:none}
+.tema.largo .dias{display:none}
+.tinta{color:#959aa3!important}
+.tinta #home{grid-template-columns:840px 1fr;gap:80px}.tinta #home.flip{grid-template-columns:1fr 840px}
+.tinta #clock{font-size:300px;font-weight:400;color:#f3f4f6}
+.tinta #status.alerta{color:#ffd88f}.tinta #status.alerta::before{content:none}
+.tinta .temps b,.tinta .dias{color:#d9dce2}
+.tinta .dias{padding:0;margin-bottom:34px}
+.tinta .agenda{padding:0;margin-bottom:34px;font-size:32px;color:#d9dce2}.tinta .agenda time{min-width:208px}:lang(en) .agenda time{min-width:232px}:lang(en) .tinta .agenda time{min-width:246px}
+.tinta .acc{border-top:1px solid #24272d}
+.orbita #home{grid-template-columns:900px 1fr;gap:110px}.orbita #home.flip{grid-template-columns:1fr 900px}
+.orbita #now{align-items:center;justify-content:center;text-align:center}
+.orbita #clock{font-size:215px;margin:0}
+.orbita #date{font-size:34px;margin-top:26px}
+.orbita #status{font-size:33px;margin-top:22px;max-width:560px}
+.orbita #status.alerta{color:#ffd88f}.orbita #status.alerta::before{content:none}
+.orbita #out{position:absolute;top:0;right:0;width:730px;margin:0;text-align:left}.orbita #home.flip #out{right:auto;left:0}
+.orbita .temps{gap:14px}.orbita #out .temps b{font-size:56px;gap:8px}.orbita .temps svg{width:50px;height:50px}.orbita .temps span{max-width:176px}
+.orbita .dias{display:none}
+.orbita .agenda{position:absolute;top:648px;left:-765px;width:410px;padding:0;text-align:center;font-size:30px;line-height:1.25}.orbita #home.flip .agenda{left:1085px}
+.orbita .agenda div{display:block;padding:0}.orbita .agenda div:nth-child(n+2),.orbita .agenda div::before{display:none}.orbita .agenda strong{display:block}
+.orbita .acc p{font-size:30px}
+.orbita #tiles{padding-top:150px;color:#c3cfe3}
+.pixel{font-family:Jersey!important}
+.pixel #home,.pixel #home.flip{grid-template:minmax(0,1fr) 262px/1fr;gap:38px}
+.pixel #home.flip #now{order:0;align-items:flex-end;text-align:right}
+.pixel #clock{font-size:330px;line-height:.62;letter-spacing:0;font-weight:400;margin:0}
+.pixel #date{font-size:54px;line-height:1;margin-top:42px}
+.pixel #status{font-size:54px;line-height:1;font-weight:400;margin-top:24px;max-width:960px}
+.pixel #status.alerta{color:#ffd88f}.pixel #status.alerta::before{content:'! ';display:inline;margin:0;background:none;color:inherit}
+.pixel .temps{justify-content:flex-start;gap:48px;text-align:left}
+.pixel .temps span{font-size:42px;line-height:1;max-width:215px}
+.pixel #out .temps b{font-size:84px;line-height:1;font-weight:400;letter-spacing:0}
+.pixel .dias{position:absolute;top:0;right:0;width:620px;padding:0;font-size:38px;line-height:1}.pixel #home.flip .dias{right:auto;left:0}
+.pixel .dias svg{margin:8px auto}
+.pixel .agenda{position:absolute;top:0;right:0;width:620px;padding:0;font-size:40px;line-height:1;text-align:left}.pixel #home.flip .agenda{right:auto;left:0}
+.pixel .agenda strong{font-weight:400}.pixel .agenda time{min-width:215px}.pixel .agenda div::before{border-radius:0;width:12px}
+.pixel #tiles{height:auto}
+.pixel .accs{grid-template:repeat(2,minmax(0,1fr))/repeat(4,minmax(0,1fr));gap:0 28px;padding:16px 34px;background:#12112f;border:8px solid #e9ebff;color:#b3b4e0}
+.pixel .accs:empty{display:none}
+.pixel .acc{gap:16px}.pixel .acc svg{width:66px;height:66px;padding:8px;border-radius:0;stroke:none;shape-rendering:crispEdges}.pixel .acc div{display:block}
+.pixel .acc h2{font-size:44px;line-height:1;font-weight:400}.pixel .acc p{font-size:38px;line-height:1.05}
+/* Ajustes con el control remoto, sobre la vista en vivo. */
+#menu{position:absolute;left:50%;bottom:54px;width:900px;margin-left:-450px;padding:22px;border-radius:36px;background:#0c101e;color:#e6e9f2;font:32px/1.2 Figtree}
+#menu div{display:flex;justify-content:space-between;padding:15px 26px;border-radius:20px}
+#menu .foco{background:#f3f4f6;color:#141a28;font-weight:600}
+#menu .foco b::before{content:'‹';margin-right:22px}#menu .foco b::after{content:'›';margin-left:22px}
+#menu b{font-weight:600}
+#menu p{margin:16px 26px 4px;font-size:26px;color:#aeb6cb}
+@media(prefers-reduced-motion:reduce){#escena,#home{transition:none}}
+</style><link rel="stylesheet" href="lienzos.css"></head><body>
+<div id="frame"><div id="tv">
+<div id="sun"></div><svg id="escena" viewBox="0 0 1920 1080" aria-hidden="true"></svg>
+<main id="home"><section id="now"><div id="clock"></div><div id="date"></div><div id="status"></div>
+<div id="out"></div></section>
+<section id="tiles"></section></main>
+<div id="dim"></div><div id="menu" hidden></div></div></div>
+<script src="idiomas.js"></script><script src="casa.js"></script><script src="temas.js"></script><script src="lienzos.js"></script>
+<script>
+const $=i=>document.getElementById(i);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const estados=new Map();
+let historial={},vista=null,pronostico={},eventos=null,turno=0,config=limpiar(null),aviso='Conectando con Home Assistant';
+let casa={luces:0,puerta:false},agenda=null,giran='',girando=false; // giran: lo que hoy tiene más de una página
+function pintar(){
+ if(girando)return; // girar() pinta al terminar de fundir
+ formato(config);
+ const m=modelo(estados,config,pronostico.daily,new Date(),pronostico.hourly,eventos),tema=config.tema,p=tema??config.plantilla??'normal',tope=plantillaDe(config),densa=p==='densa',ligera=p==='ligera';
+ const vuelta=config.rotar===false?0:turno,ambientes=pagina(m.ambientes,tope.ambientes,vuelta),equipos=pagina(m.equipos,tope.equipos,vuelta),n=ambientes.length;
+ giran=config.rotar===false?'':[m.ambientes.length>tope.ambientes&&(tema?'.amb':'.rooms'),tope.equipos&&m.equipos.length>tope.equipos&&'.acc:not(.warn)',m.clima?.dias.length&&m.clima.horas.length&&'.dias',unEvento(tema)&&m.agenda?.lista.length>1&&'.agenda'].filter(Boolean).join();
+ casa=m.casa;agenda=m.agenda;vista={fuera:m.afuera&&{id:m.fuera,c:m.fueraC,temp:m.afuera[0],hum:m.afuera[1]},ambientes,equipos,consumo:m.consumo};
+ $('tiles').style.gridTemplateRows=tema?'':(n?densa?'200px ':'316px ':'')+`repeat(${densa?Math.max(3,Math.ceil(equipos.length/3)):4},minmax(0,1fr))`;
+ $('tiles').innerHTML=(tema?'':(n?'<div class="rooms">':'')+ambientes.map(r=>`<article class="t room"><h2>${esc(r.nombre)}</h2><b>${r.temp}°</b>${ligera?'':`<p>${r.hum&&tr('{0}% humedad',r.hum)}</p>`}</article>`).join('')
+ +(n?'</div>':''))+'<div class="accs">'+equipos.map(q=>`<article class="t acc ${q.clase} ${q.tono}"><svg viewBox="${p==='pixel'?'0 0 50 50':'0 0 24 24'}" aria-hidden="true">${p==='pixel'?iconoPixel(q.icono):I[q.icono]}</svg><div><h2>${esc(q.nombre)}</h2><p>${esc(q.texto)}</p></div></article>`).join('')+'</div>';
+ $('out').style.visibility=m.afuera||tema||m.agenda?'':'hidden';
+ const svg=x=>`<svg viewBox="0 0 48 48" aria-hidden="true">${p==='pixel'?tiempoPixel(x.clave):x.icono}</svg>`;
+ if(m.afuera||tema||m.agenda){
+  const [t,h]=m.afuera??[],k=m.clima,tira=k&&(!k.dias.length||vuelta%2&&k.horas.length?k.horas:k.dias);
+  const franja=tira?.length?`<div class="t dias">${tira.slice(0,5).map(d=>`<div>${d.dia}${svg(d)}${d.max}${d.min&&`<small>${d.min}</small>`}</div>`).join('')}</div>`:'';
+  // Los temas de un solo evento turnan los tres próximos.
+  const prox=(m.agenda?.lista??[]).slice(0,3),orden=unEvento(tema)?prox.map((_,i)=>prox[(i+vuelta)%prox.length]):prox;
+  const calendario=m.agenda?`<div class="t agenda">${orden.map(e=>`<div style="--c:${COLORES[e.color%4]}"><time>${e.cuando}</time><strong>${esc(e.titulo)}</strong></div>`).join('')||`<p>${tr(m.agenda.falla?'No se pudo leer el calendario':'Sin eventos en dos semanas')}</p>`}</div>`:'';
+  $('out').className=(k||m.agenda&&!ligera)&&!tema?'clima':'';
+  $('out').innerHTML=tema?franja+calendario+`<div class="temps">${m.afuera?`<div><span>${tr('Afuera, exterior')}</span><b>${k?svg(k):''}${t}°</b></div>`:''}${ambientes.map(r=>`<div class="amb"><span>${esc(r.nombre)}</span><b>${r.temp}°</b></div>`).join('')}</div>`:k?`<p>${tr('Afuera, exterior')}<i>, ${esc(k.texto)}</i></p><div class="ahora">${svg(k)}<b>${t}°</b><span>${k.max&&`${k.max} / ${k.min}`}<br><i>${h&&tr('{0}% humedad',h)}</i></span></div>`+franja+calendario
+   :m.agenda&&!ligera?(m.afuera?`<div class="ahora"><b>${t}°</b><span>${tr('Afuera, exterior')}<br><i>${h&&tr('{0}% de humedad',h)}</i></span></div>`:'')+calendario
+   :(m.afuera?`<b>${t}°</b><span>${tr('Afuera, exterior')}<br><i>${h&&tr('{0}% de humedad',h)}</i></span>`:'')+calendario;
+ }
+ $('status').textContent=aviso?tr(aviso):m.estado;
+ $('status').className=!aviso&&m.equipos.some(q=>q.clase==='warn')?'alerta':'';
+ $('tv').className=(tema?'tema ':'')+(TEMAS[tema]?.lienzo?'lienzo ':'')+p+(m.afuera?'':' solo')+($('status').textContent.length>75?' largo':'')+($('out').querySelector('.dias,.agenda')?'':' vacio');
+ if(TEMAS[tema]?.lienzo){adornar(tema,vista);draw()}
+}
+// Al perder la conexión se borran los datos: un estado viejo se leería como actual.
+function sinDatos(texto){aviso=texto;estados.clear();pronostico={};historial={};eventos=null;pintar()}
+function sinConfigurar(){sinDatos('Abre la app HA Wallpaper para conectar Home Assistant')}
+// guardada: configuración en JSON, o null para usar la propuesta automática.
+let fija=null,resuscribir=null,verNoche=0;
+// Cambia lo que se ve sin reconectar; la usa la vista previa.
+function mostrar(guardada){
+ const antes=config;fija=guardada;config=limpiar(JSON.parse(fija));
+ if(config.exterior.clima!==antes.exterior.clima)pronostico={};
+ if(String(config.exterior.agenda)!==String(antes.exterior.agenda))eventos=null;
+ if(config.noche!==antes.noche)verNoche=Date.now()+8000; // de día el ajuste no se notaría
+ pintar();draw();resuscribir?.();
+}
+// Ajustes con el control remoto. fila -1: cerrado; lugar: entidad de clima, null si aún no se sabe; agendas: calendarios que se ofrecen.
+let fila=-1,lugar=null,agendas=[],buscarLugar=null;
+function filas(){
+ const x=config.exterior,clima=x.clima||lugar,cal=x.agenda??agendas;
+ return[
+  [tr('Tema'),Object.entries(TEMAS).map(([k,v])=>[k,tr(v.nombre)]),config.tema??'cielo',(c,v)=>c.tema=v==='cielo'?undefined:v],
+  !config.tema&&[tr('Diseño'),Object.entries(PLANTILLAS).map(([k,v])=>[k,tr(v.nombre)]),config.plantilla??'normal',(c,v)=>c.plantilla=v],
+  (clima||cal.length)&&[tr('Afuera, exterior'),modosCon(clima,cal).filter(m=>m!=='sensor+agenda'||x.temp||m===modoDe(x)).map(m=>[m,m==='sensor'&&!x.temp?tr('No mostrar'):tr(MODOS[m])]),modoDe(x),(c,v)=>{lugar=clima;agendas=cal;ponerModo(c.exterior,v,clima,cal)}],
+  [tr('Alternar lo que no cabe'),[[true,tr('Sí')],[false,tr('No')]],config.rotar!==false,(c,v)=>c.rotar=v?undefined:false],
+  [tr('Brillo de noche'),null,config.noche??NOCHE.normal,(c,v)=>c.noche=v],
+  [tr('Idioma'),[['',tr('Automático')],...Object.entries(IDIOMAS)],config.idioma??'',(c,v)=>c.idioma=v||undefined],
+  [tr('Formato de hora'),[[false,tr('24 horas')],[true,tr('12 horas')]],!!config.doce,(c,v)=>c.doce=v||undefined],
+ ].filter(Boolean);
+}
+function pintarMenu(){
+ $('menu').hidden=fila<0;
+ if(fila>=0)$('menu').innerHTML=filas().map(([n,o,v],i)=>`<div class="${i===fila?'foco':''}"><span>${n}</span><b>${o?esc(o.find(x=>x[0]===v)?.[1]??''):v+'%'}</b></div>`).join('')+`<p>${tr('Cambia con izquierda y derecha. Se guarda solo.')}<br>${tr('Atrás para salir.')}</p>`;
+}
+function menu(abrir){fila=abrir?0:-1;if(abrir)buscarLugar?.();pintarMenu()}
+// Devuelve la configuración nueva para guardarla, o null si nada cambió.
+function tecla(k){
+ const f=filas(),paso={up:-1,left:-1,down:1,right:1}[k];
+ if(fila<0||!paso)return null;
+ if(k==='up'||k==='down'){fila=Math.max(0,Math.min(f.length-1,fila+paso));pintarMenu();return null}
+ if(!fija&&aviso)return null; // aún no llega la propuesta automática
+ const[,o,v,poner]=f[fila],c=JSON.parse(JSON.stringify(config));
+ const nuevo=o?o[(o.findIndex(x=>x[0]===v)+paso+o.length)%o.length][0]:Math.max(NOCHE.min,Math.min(NOCHE.max,paso>0?(Math.floor(v/5)+1)*5:(Math.ceil(v/5)-1)*5));
+ if(nuevo===v)return null;
+ poner(c,nuevo);mostrar(JSON.stringify(c));pintarMenu();
+ return JSON.parse(fija);
+}
+function conectar(url,token,guardada){
+ if(guardada)fija=guardada;
+ if(fija)config=limpiar(JSON.parse(fija));
+ const ws=new WebSocket(url.replace(/^http/,'ws')+'/api/websocket');
+ let id=0,sub=0,buscado=0,pedida=0,pasado=[],pedidos='',pulso=0,subClima={},nueva=false,vivo=true,rechazado=false;
+ const pedir=m=>ws.send(JSON.stringify({id:++id,...m}));
+ const cerrar=()=>{ // un socket colgado puede no emitir close
+  if(!vivo)return;vivo=false;resuscribir=buscarLugar=lugar=null;agendas=[];clearInterval(latido);ws.close();
+  if(!rechazado){sinDatos('Sin conexión con Home Assistant');setTimeout(conectar,10000,url,token)}
+ };
+ const tolera=new Set(); // si el pronóstico falla, el resto sigue
+ const pedirClima=()=>{
+  const k=config.exterior.clima;
+  if(k)for(const [tipo,bit] of [['daily',1],['hourly',2]]){
+   if(subClima[tipo]||!(estados.get(k)?.a.supported_features&bit))continue;
+   pedir({type:'weather/subscribe_forecast',entity_id:k,forecast_type:tipo});tolera.add(subClima[tipo]=id);
+  }
+ };
+ const pedirAgenda=()=>{
+  if(!config.exterior.agenda||pedida)return;
+  const hoy=Date.now(),iso=t=>new Date(t).toISOString();
+  pedir({type:'call_service',domain:'calendar',service:'get_events',service_data:{start_date_time:iso(hoy),end_date_time:iso(hoy+14*864e5)},target:{entity_id:config.exterior.agenda},return_response:true});
+  tolera.add(pedida=id);
+ };
+ const pedirHistorial=otraVez=>{
+  if(!TEMAS[config.tema]?.historial){pedidos='';return}
+  const x=config.exterior,ids=[...new Set([x.solo?'':x.clima||x.temp,...config.ambientes.map(a=>a.temp),...config.consumo??[]])].filter(Boolean),conAtributos=i=>['weather','climate'].includes(dominio(i)); // su temperatura es un atributo
+  if(!otraVez&&pedidos===ids.join())return; // el ajuste no cambió lo que se dibuja
+  pasado=[];pedidos=ids.join();
+  for(const [lista,extra] of [[ids.filter(i=>!conAtributos(i)),{minimal_response:true,no_attributes:true}],[ids.filter(conAtributos),{significant_changes_only:false}]]){
+   if(!lista.length)continue;
+   pedir({type:'history/history_during_period',start_time:new Date(Date.now()-864e5).toISOString(),entity_ids:lista,...extra});
+   pasado.push(id);tolera.add(id);
+  }
+ };
+ const suscribir=()=>{
+  pedida=0;pedirAgenda();pedirHistorial();
+  for(const s of Object.values(subClima))if(s>0){pedir({type:'unsubscribe_events',subscription:s});tolera.add(id)}
+  subClima={};pronostico={};
+  if(sub)pedir({type:'unsubscribe_events',subscription:sub});
+  pedir({type:'subscribe_entities',entity_ids:[...idsDe(config),'sun.sun']});sub=id;nueva=true;resuscribir=suscribir;
+  buscarLugar=()=>{if(lugar===null&&!buscado){pedir({type:'get_states'});buscado=id}};
+  if(fila>=0)buscarLugar();
+ };
+ let visto=Date.now();
+ const latido=setInterval(()=>{if(Date.now()-visto>70000)cerrar();else if(id){pedir({type:'ping'});for(const t in subClima)if(subClima[t]<0)subClima[t]=0;pedirClima();if(++pulso%10===0||!eventos){pedida=0;pedirAgenda()}if(pulso%20===0)pedirHistorial(true)}},30000);
+ ws.onclose=cerrar;
+ ws.onmessage=e=>{
+  if(!vivo)return;
+  visto=Date.now();const m=JSON.parse(e.data);
+  if(m.type==='auth_required')ws.send(JSON.stringify({type:'auth',access_token:token}));
+  else if(m.type==='auth_invalid'){rechazado=true;sinDatos('Home Assistant rechazó el token. Abre la app HA Wallpaper')}
+  else if(m.type==='auth_ok')fija?suscribir():pedir({type:'get_states'});
+  else if(m.type==='result'&&m.id===buscado){
+   const foco=filas()[fila]?.[0];buscado=0;
+   if(m.success){const casa=new Map(m.result.map(e=>[e.entity_id,{s:e.state,a:e.attributes}]));lugar??=climaDe(casa)??'';if(!agendas.length)agendas=calendariosDe(casa)}
+   if(foco)fila=filas().findIndex(x=>x[0]===foco);pintarMenu();
+  }
+  else if(m.type==='result'&&m.id===pedida){
+   pedida=0;tolera.delete(m.id);
+   eventos=m.success&&(m.result?.response??{}); // si falla, avisa y reintenta con el próximo ping
+   pintar();draw();
+  }
+  else if(m.type==='result'&&pasado.includes(m.id)){tolera.delete(m.id);if(m.success){Object.assign(historial,m.result);draw()}} // si falla, el tema dibuja sin pasado
+  else if(m.type==='result'&&tolera.delete(m.id)){if(!m.success)for(const t in subClima)if(subClima[t]===m.id)subClima[t]=-1} // se reintenta con el próximo ping
+  else if(m.type==='result'&&!m.success)cerrar();
+  else if(m.type==='event'&&Object.values(subClima).includes(m.id)){pronostico[m.event.type]=m.event.forecast;pintar()}
+  else if(m.type==='result'&&Array.isArray(m.result)){
+   if(fija)return suscribir(); // llegó una vista previa mientras tanto
+   config=proponer(new Map(m.result.map(e=>[e.entity_id,{s:e.state,a:e.attributes}])));suscribir();
+  }
+  else if(m.type==='event'&&m.id===sub){if(nueva){nueva=false;estados.clear()}aplicar(estados,m.event);aviso='';pedirClima();pintar()}
+ };
+}
+// hora, cielo alto, medio, horizonte, oscurecimiento
+const sky=[[0,'0b1030','141a45','2a2658',1],[5.3,'131a48','32306e','6b4a80',.73],[6.8,'2f4f8f','8a6596','d58272',.08],[9,'1f66a6','3d86b8','6fa3b5',0],[14,'1a62ab','2f7fbd','5b9fbe',0],[18.500,'2a5a9c','6c78a6','bd8a7c',0],[20.700,'343a80','94527f','d9694f',.08],[22,'151a4a','35296a','5d3a70',.68],[24,'0b1030','141a45','2a2658',1]];
+let dibujada='';
+const rgb=h=>[0,2,4].map(i=>parseInt(h.substr(i,2),16));
+function draw(){
+ const d=new Date(),m=d.getHours()*60+d.getMinutes(),h=Date.now()<verNoche?0:horaCielo(m/60,estados.get('sun.sun'));
+ $('clock').textContent=`${enReloj(d).padStart(config.tema==='cuarzo'?5:0,'!')}`;
+ $('date').textContent=enFecha(d);
+ const i=sky.findIndex(k=>k[0]>h),a=sky[i-1],b=sky[i],t=(h-a[0])/(b[0]-a[0]);
+ const c=[1,2,3].map(n=>{const x=rgb(a[n]),y=rgb(b[n]);return`rgb(${x.map((v,j)=>Math.round(v+(y[j]-v)*t))})`});
+ const tema=config.tema,flip=$('home').classList.contains('flip');
+ const oscuro=a[4]+(b[4]-a[4])*t,lienzo=TEMAS[tema]?.lienzo&&vista?LIENZOS[tema]({...vista,ahora:d,h,oscuro,cielo:c,flip,serie:(id,n)=>serie(historial[id],id,d,n),watts:n=>sumar((config.consumo??[]).map(i=>serie(historial[i],i,d,n).map(v=>v*(enWatts(estados.get(i))??0)))),abajo:!$('tv').classList.contains('vacio')}):null;
+ $('tv').classList.toggle('noche',oscuro>.5);
+ $('tv').style.background=lienzo?lienzo.fondo:tema==='tinta'?'#000':tema==='pixel'?`linear-gradient(${c[0]} 25%,${c[1]} 25% 48%,${c[2]} 48%)`:tema==='orbita'?`linear-gradient(rgba(6,12,28,.5) 0 100%),radial-gradient(circle at ${flip?1380:540}px 540px,${c[1]},${c[0]} 75%)`:`linear-gradient(${c})`;
+ const escena=lienzo?lienzo.escena:tema==='orbita'?anillo(d,estados.get('sun.sun'),config.exterior.clima?pronostico.hourly:[],flip,agenda?.lista):tema==='pixel'?casaPixel(h,casa,flip,!!document.querySelector('.dias,.agenda')):'';
+ if(escena!==dibujada)$('escena').innerHTML=dibujada=escena;
+ $('dim').style.opacity=sombra(oscuro,config.noche);
+ const day=h>6.500&&h<20.900,p=day?(h-6.500)/14.400:((h+24-20.900)%24)/9.600;
+ $('sun').style.left=p*100+'%';$('sun').style.top=100-Math.sin(p*Math.PI)*85+'%';
+ $('sun').style.background=`radial-gradient(circle,${day?'rgba(255,226,180,.55),rgba(255,200,150,.18) 35%':'rgba(190,200,255,.22),rgba(150,160,255,.07) 35%'},transparent 70%)`;
+ const q=Date.now()/60000;
+ $('escena').style.transform=$('home').style.transform=`translate(${Math.round(Math.sin(q/3)*40)}px,${Math.round(Math.cos(q/4.300)*36)}px)`;
+}
+// Alterna lo que no cabe a la vez, fundiendo solo lo que cambia.
+function girar(){
+ if(!giran)return;
+ const ms=matchMedia('(prefers-reduced-motion:reduce)').matches?0:700,fundir=(a,b)=>document.querySelectorAll(giran).forEach(x=>x.animate({opacity:[a,b]},{duration:ms,fill:'forwards'}));
+ girando=true;fundir(1,0);setTimeout(()=>{girando=false;turno++;pintar();if(giran)fundir(0,1)},ms);
+}
+function side(){const v=[$('home'),$('escena')];v.forEach(x=>x.classList.add('away'));setTimeout(()=>{$('home').classList.toggle('flip');draw();v.forEach(x=>x.classList.remove('away'))},1200)}
+function fit(){const f=$('frame'),s=Math.min(f.clientWidth/1920,f.clientHeight/1080);$('tv').style.transform=`translate(${(f.clientWidth-1920*s)/2}px,${(f.clientHeight-1080*s)/2}px) scale(${s})`}
+const ro=new ResizeObserver(fit);ro.observe($('frame'));
+pintar();draw();fit();setInterval(draw,5000);
+let minuto=0;setInterval(()=>{const m=Math.floor(Date.now()/6e4);if(m!==minuto){minuto=m;pintar()}},5000); // los tiempos restantes corren solos
+setInterval(side,600000);setInterval(girar,30000);
+</script></body></html>

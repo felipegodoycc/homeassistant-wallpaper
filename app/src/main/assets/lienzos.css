@@ -1,0 +1,108 @@
+/* Temas ilustrados: cada texto va en su lugar (--x, --y) sobre la escena; al cambiar de lado se mide desde la derecha. */
+@font-face{font-family:Saira;src:url(saira-condensed.ttf)}
+@font-face{font-family:Marcellus;src:url(marcellus.ttf)}
+@font-face{font-family:Fredoka;src:url(fredoka.ttf)}
+@font-face{font-family:TiltNeon;src:url(tilt-neon.ttf)}
+@font-face{font-family:Dseg7;src:url(dseg7.ttf)}
+@font-face{font-family:Dseg14;src:url(dseg14.ttf)}
+.lienzo #home,.lienzo #home.flip{display:block;inset:0}
+.lienzo :is(#clock,#date,#status,.dias,.agenda,.activos,.temps>div,.acc){position:absolute;left:calc(var(--x)*1px);top:calc(var(--y)*1px);margin:0}
+.lienzo .flip :is(#clock,#date,#status,.dias,.agenda,.activos,.temps>div,.acc){left:auto;right:calc(var(--x)*1px)}
+.lienzo #status.alerta{color:var(--alerta,#ffd88f)}.lienzo #status.alerta::before{content:none}
+.lienzo #status{font-size:36px;line-height:1.25;font-weight:500;-webkit-line-clamp:3;width:var(--w)}
+.lienzo.largo #status{font-size:29px;-webkit-line-clamp:4}
+.lienzo #clock{white-space:nowrap}.lienzo .flip #status{text-align:right}
+.lienzo .dias,.lienzo .agenda{width:var(--w);padding:0}
+.lienzo.largo .dias{display:grid}.lienzo.largo .agenda{display:block}
+.lienzo .agenda{font-size:30px}.lienzo .agenda div{padding:3px 0}.lienzo .agenda p{margin:0}
+.lienzo .acc{display:block;width:206px;text-align:center}
+.lienzo .acc div{display:block}
+.lienzo .acc svg{box-shadow:none;background:none;color:inherit;border-radius:0;padding:0;display:block;margin:0 auto}
+.lienzo .acc h2{font-size:30px;line-height:1.15;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.lienzo .acc p{font-size:26px;line-height:1.2;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.lienzo .temps span{max-width:300px}
+/* Tres eventos en columnas, bajo los dispositivos. */
+:is(.constelacion,.neon) .agenda{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}
+:is(.constelacion,.neon) .agenda div{display:block}:is(.constelacion,.neon) .agenda div::before{display:none}
+:is(.constelacion,.neon) .agenda :is(time,strong){display:block;width:auto;opacity:1}:is(.constelacion,.neon) .agenda strong{font-size:38px;font-weight:400}
+
+.analogico{font-family:Saira;color:#a8957a!important}
+.analogico #clock,.analogico #date,.analogico .temps svg,.analogico .acc svg{display:none}
+.analogico #status{--x:980;--y:600;--w:840px;font-size:34px;-webkit-line-clamp:2;color:#e8d3b0}.analogico.largo #status{font-size:28px;-webkit-line-clamp:3}
+.analogico .temps>div{width:200px;height:240px;text-align:center;display:flex;flex-direction:column-reverse}
+.analogico .temps span{font-size:31px;color:#c9ae86}
+.analogico #out .temps b{display:block;font-size:46px;letter-spacing:0;font-weight:500;color:#fff1d6;line-height:1.05}
+.analogico .acc{width:200px;text-align:left}
+.analogico .acc h2{font-size:31px;padding-left:38px;line-height:33px;padding-top:3px}.analogico .acc p{font-size:27px;margin-top:4px}
+.analogico .flip .acc h2{padding:3px 38px 0 0}.analogico .flip .acc{text-align:right}
+.analogico .on h2,.analogico .warn h2{color:#fff1d6}.analogico .on p{color:#e8b873}.analogico .warn p{color:#ff9a7a}
+.analogico :is(.dias,.agenda){--x:1435;--y:362;--w:365px;color:#3a220c}
+.analogico .dias{font-size:27px}.analogico .dias svg{filter:brightness(0);opacity:.75;width:64px;height:64px}.analogico .dias div:nth-child(n+4){display:none}.analogico .dias small{margin-left:5px}
+.analogico .agenda{font-size:28px;line-height:1.2}.analogico .agenda div{display:block;padding:4px 0}.analogico .agenda div::before,.analogico .agenda div:nth-child(n+4){display:none}.analogico .agenda time{opacity:.8;margin-right:10px}.analogico .agenda strong{display:block}.analogico .agenda div:nth-child(n+3){display:none}
+
+.cordillera #clock{--x:100;--y:80;font-size:210px;margin-left:-8px}.cordillera #date{--x:100;--y:278;font-size:38px}
+.cordillera #status{--x:100;--y:338;--w:760px;font-size:33px;-webkit-line-clamp:2}.cordillera.largo #status{font-size:26px;-webkit-line-clamp:3}
+.cordillera .acc{width:84px}.cordillera .acc div{display:none}
+.cordillera .acc svg{width:84px;height:84px;padding:18px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.4)}
+.cordillera .on svg{background:#ffe3b0;color:#3a1b40;box-shadow:none}.cordillera .frio svg{background:#9ad4ff}.cordillera .calor svg{background:#ffb199}.cordillera .warn svg{background:#ff9a5c;color:#33160a;box-shadow:none}
+.cordillera .activos{--x:100;left:auto!important;right:calc(var(--x)*1px);--y:180;width:805px;font-size:29px;line-height:1.25;text-align:right;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.cordillera .flip .activos{right:auto!important;left:100px!important;text-align:left}
+.cordillera :is(.dias,.agenda){--x:1000;--y:268;--w:820px}.cordillera .agenda{font-size:28px}.cordillera .dias{font-size:25px}.cordillera .dias svg{width:52px;height:52px;margin:2px auto}
+.cordillera .temps>div{display:flex;align-items:center;gap:22px;height:64px}.cordillera .flip .temps>div{flex-direction:row-reverse}
+.cordillera #out .temps b{order:-1;font-size:54px;font-weight:600}.cordillera .flip #out .temps b{order:0}.cordillera .temps svg{width:50px;height:50px}
+
+.constelacion{font-family:Marcellus;color:#a9b5e0!important}
+.constelacion #clock{--x:100;--y:110;font-size:250px;font-weight:400;letter-spacing:-.03em;color:#fff}.constelacion #date{--x:108;--y:345;font-size:42px;color:#c9d2f5}
+.constelacion #status{--x:108;--y:425;--w:590px;color:#ffe3a8;font-weight:400}.constelacion #status.alerta{color:#ffb36b}
+.constelacion article.acc{width:250px;margin:0 -5px;transform:translate(-120px,40px)}.constelacion .flip article.acc{transform:translate(120px,40px)}.constelacion .acc svg{display:none}
+.constelacion .acc h2{font-weight:400;font-size:32px}
+.constelacion .on h2,.constelacion .warn h2{color:#fff}.constelacion .on p{color:#ffe3a8}.constelacion .warn p{color:#ffb36b}
+.constelacion .temps>div{transform:translate(48px,-46px);color:#a9b5e0}.constelacion .flip .temps>div{transform:translate(-48px,-46px);text-align:right}
+.constelacion .temps>div{display:flex;flex-direction:column-reverse}.constelacion #out .temps b{font-weight:400;color:#fff;font-size:66px;line-height:1.05}.constelacion .flip .temps b{justify-content:flex-end}.constelacion .temps svg{width:60px;height:60px}
+.constelacion :is(.dias,.agenda){--x:100;--y:900;--w:1720px}.constelacion .agenda time{color:#ffe3a8}.constelacion .agenda strong{color:#fff}
+.constelacion .dias{--y:878;font-size:28px;color:#fff}.constelacion .dias svg{width:54px;height:54px;margin:4px auto}
+
+.acuario{font-family:Fredoka}
+.acuario #clock{--x:95;--y:85;font-size:230px;letter-spacing:-.01em}.acuario #date{--x:104;--y:295;font-size:42px;color:#d6f3ff}
+.acuario #status{--x:104;--y:358;--w:800px;font-size:34px;-webkit-line-clamp:2}.acuario.largo #status{font-size:27px;-webkit-line-clamp:3}
+.acuario .temps>div{width:180px;height:180px;transform:translate(-90px,-90px);display:flex;flex-direction:column;justify-content:center;align-items:center}.acuario .flip .temps>div{transform:translate(90px,-90px)}
+.acuario .temps svg{display:none}.acuario #out .temps b{order:-1;font-size:58px;letter-spacing:0;line-height:1.05}.acuario .temps span{font-size:26px;max-width:170px;color:#d6f3ff}
+.acuario :is(.dias,.agenda){--x:1000;--y:308;--w:820px}.acuario .dias{font-size:26px}.acuario .dias svg{width:56px;height:56px;margin:2px auto}
+.acuario .acc{width:400px}.acuario .acc svg{width:200px;height:154px;overflow:visible}
+.acuario .acc h2{font-size:34px;-webkit-line-clamp:1}.acuario .acc p{font-size:28px;-webkit-line-clamp:1}
+.acuario .agua{color:#c2dff0}.acuario .agua.on{color:#fff}.acuario .agua.on p{color:#ffe08a}.acuario .warn h2,.acuario .warn p{color:#ffe08a}
+.acuario .suelo svg{width:170px;height:130px}.acuario .suelo{color:#3f2a14}.acuario .suelo.warn :is(h2,p){color:#8a1f0a;font-weight:600}
+.acuario.noche .suelo{color:#d9d3cc}.acuario.noche .suelo.warn :is(h2,p){color:#ffd88f}
+.acuario .on svg{animation:nada 9s ease-in-out infinite alternate}
+/* De noche descansan: menos movimiento en el dormitorio y menos proceso. */
+.acuario.noche .on svg{animation:none}
+@keyframes nada{from{transform:translate(-46px,7px) rotate(-3deg)}50%{transform:translate(0,-9px) rotate(2deg)}to{transform:translate(46px,6px) rotate(-2deg)}}
+@media(prefers-reduced-motion:reduce){.acuario .on svg{animation:none}}
+
+.neon{font-family:TiltNeon;color:#8a7f94!important}
+.neon #clock{--x:105;--y:95;font-size:300px;font-weight:400;letter-spacing:-.02em;color:#ffb3df;text-shadow:0 0 8px #ff5fbe,0 0 30px #ff3fae,0 0 70px #c21f82}
+.neon #date{--x:115;--y:365;font-size:48px;color:#b8f1ff;text-shadow:0 0 6px #4fd8ff,0 0 24px #1fa8d8}
+.neon #status{--x:115;--y:440;--w:900px;font-weight:400;-webkit-line-clamp:2;color:#e6dcee}.neon.largo #status{font-size:28px;-webkit-line-clamp:3}.neon #status.alerta{color:#ffb38f;text-shadow:0 0 18px #ff5a2a}
+.neon .temps>div{width:310px;color:#cbbfd6}.neon .flip .temps>div{padding-left:45px}.neon .temps>div{display:flex;flex-direction:column-reverse}.neon .temps span{font-size:32px}
+.neon #out .temps b{font-size:80px;letter-spacing:0;font-weight:400;color:#ffe6b5;text-shadow:0 0 6px #ffb52e,0 0 26px #d98a14}.neon .temps svg{width:56px;height:56px}
+.neon .acc svg{width:88px;height:88px;margin:31px auto 43px;stroke-width:1.5;color:#5a4f63}
+.neon .acc h2{font-weight:400}.neon .on{--n:#ffe07a}.neon .acc.on:nth-child(4n+2){--n:#8dffb0}.neon .acc.on:nth-child(4n+3){--n:#ff8fd0}.neon .acc.on:nth-child(4n+4),.neon .acc.frio{--n:#7fdcff!important}.neon .acc.calor{--n:#ff9a7a!important}.neon .warn{--n:#ff7a4d}
+.neon :is(.on,.warn) svg{color:var(--n);filter:drop-shadow(0 0 9px var(--n))}.neon :is(.on,.warn) h2{color:#fff}.neon :is(.on,.warn) p{color:var(--n)}
+.neon :is(.dias,.agenda){--x:115;--y:892;--w:1690px}.neon .agenda :is(time,strong){color:#ffb09a;text-shadow:0 0 18px #ff5a2a}.neon .dias{--y:878;font-size:28px;color:#e6dcee}.neon .dias svg{width:52px;height:52px;margin:3px auto}
+
+.cuarzo{font-family:Saira;color:#052a2c!important;--alerta:#5a0d00}.cuarzo.noche{color:#5fe3d2!important;--alerta:#ffd88f}
+.cuarzo #clock{--x:110;--y:180;font-family:Dseg7;font-size:270px;line-height:1;letter-spacing:0;font-weight:400}
+.cuarzo #clock::before{content:'88:88';position:absolute;left:0;top:0;opacity:.08}
+.cuarzo #date{display:none}
+.cuarzo #status{--x:112;--y:476;--w:1160px;font-size:36px;-webkit-line-clamp:1}.cuarzo.largo #status{font-size:27px;-webkit-line-clamp:2;top:470px}
+.cuarzo .temps>div{width:480px;display:flex;justify-content:space-between;align-items:center;height:80px}.cuarzo .temps svg{display:none}
+.cuarzo .temps span{font-size:33px;max-width:240px}.cuarzo #out .temps b{font-family:Dseg7,Saira;font-weight:400;font-size:62px;letter-spacing:0;color:inherit;display:block}
+.cuarzo .on,.cuarzo .warn{color:inherit}.cuarzo .acc svg{width:96px;height:96px;stroke-width:2;margin-bottom:10px}
+.cuarzo .acc:not(.on,.warn) svg{opacity:.16}.cuarzo .acc:not(.on,.warn) div{opacity:.62}
+.cuarzo .acc h2{font-size:32px;line-height:1.15}.cuarzo .acc p{font-size:27px;line-height:1.2;-webkit-line-clamp:2}
+.cuarzo :is(.on,.warn) p{display:block;width:fit-content;max-width:100%;margin:2px auto 0;padding:4px 14px;border-radius:8px;background:#052a2c;color:#3fd0c0;line-height:1.15}
+.cuarzo.noche :is(.on,.warn) p{background:#5fe3d2;color:#062024}.cuarzo .warn p{background:#7a1200!important;color:#ffe2a6!important}.cuarzo.noche .warn p{background:#ffb36b!important;color:#2b1405!important}
+.cuarzo :is(.dias,.agenda){--x:110;--y:862;--w:920px}
+.cuarzo .dias{font-size:29px}.cuarzo .dias svg{width:56px;height:56px;margin:2px auto;filter:brightness(0);opacity:.85}.cuarzo.noche .dias svg{filter:brightness(0) invert(.85)}
+.cuarzo .agenda{font-family:Dseg14,Saira;font-size:36px;line-height:1.5}.cuarzo .agenda div{display:block}.cuarzo .agenda div::before,.cuarzo .agenda div:nth-child(n+2){display:none}
+.cuarzo .agenda :is(time,strong){display:block;width:auto;opacity:1;font-weight:400}.cuarzo .agenda time{font-size:46px}.cuarzo .agenda p{font-family:Saira}
