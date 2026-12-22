@@ -116,5 +116,15 @@ test('inglés: textos, fechas, 12 horas y avisos escritos en español',()=>{cons
   const w=valor=>c.modelo(new Map([['sensor.w',{s:'end',a:{device_class:'enum'}}]]),c.limpiar({equipos:[{nombre:'W',ids:['sensor.w'],aviso:{cond:'contiene',valor}}]})).equipos[0].clase;assert.deepEqual([w('terminó'),w('finished'),w('end'),w('zz')],['warn','warn','warn','']);
   const sinMov=c.modelo(new Map([['binary_sensor.m',{s:'off',a:{device_class:'motion'}}],['sensor.b',{s:'15',a:{}}]]),c.limpiar({equipos:[{nombre:'M',ids:['binary_sensor.m'],aviso:{cond:'contiene',valor:'on'}},{nombre:'B',ids:['sensor.b'],aviso:{cond:'menor',valor:20}}]})).equipos;assert.deepEqual(sinMov.map(q=>q.clase==='warn'),[false,true]);
   assert.equal(i.idiomaActual(),'en')}finally{i.formato({idioma:'es'})}});
+test('varios datos del mismo equipo',()=>{const E=(s,friendly_name,a={})=>({s,a:{friendly_name,...a}}),m=new Map([
+  ['binary_sensor.refrigerador_puerta',E('off','Refrigerador Puerta',{device_class:'door'})],['number.refrigerador_f',E('1','Refrigerador temperatura en fridge',{unit_of_measurement:'°C'})],['number.refrigerador_c',E('-18','Refrigerador temperatura en freezer',{unit_of_measurement:'°C'})],
+  ['switch.refrigerador_x',E('off','Refrigerador Modo express',{device_class:'switch'})],['sensor.lavadora_ciclos',E('58','Lavadora Ciclos')],['sensor.bano_lavadora_e',E('0','Lavadora Energía')],['event.refrigerador_n',E('x','Refrigerador Aviso')],['number.otro',E('5','Otro')]]);
+ const ver=(id,detalle)=>c.modelo(m,c.limpiar({equipos:[{nombre:'Refrigerador',ids:[id],detalle}]})).equipos[0].texto;
+ assert.equal(ver('binary_sensor.refrigerador_puerta',['number.refrigerador_f','number.refrigerador_c','switch.refrigerador_x','sensor.lavadora_ciclos']),'Cerrado, 1°C, -18°C, modo express apagado');
+ assert.equal(ver('binary_sensor.refrigerador_puerta','number.refrigerador_f'),'Cerrado, 1°C'); // configuraciones anteriores
+ assert.equal(c.dato('sensor.lavadora_ciclos',m.get('sensor.lavadora_ciclos'),m.get('sensor.bano_lavadora_e')),'58 ciclos');
+ assert.deepEqual(c.parientes(m,'binary_sensor.refrigerador_puerta'),['number.refrigerador_f','number.refrigerador_c','switch.refrigerador_x']);assert.deepEqual(c.parientes(m,'sensor.lavadora_ciclos'),['sensor.bano_lavadora_e']);
+ assert.deepEqual([c.tipoDe('number.refrigerador_f',m.get('number.refrigerador_f')),c.tipoDe('number.otro',m.get('number.otro'))],['otro',null]);
+ assert.deepEqual(c.idsDe(c.limpiar({equipos:[{ids:['light.a'],detalle:['sensor.b','sensor.c']}]})),['light.a','sensor.b','sensor.c'])});
 test('Fahrenheit: los medidores reciben Celsius',()=>{const f=a=>{const id=a.id??'sensor.t';return Math.round(c.modelo(new Map([[id,{s:'cool',a:{},...a}]]),c.limpiar({ambientes:[{temp:id}]})).ambientes[0].c)};
  assert.deepEqual([f({s:'77',a:{unit_of_measurement:'°F'}}),f({s:'25',a:{unit_of_measurement:'°C'}}),f({id:'weather.x',a:{temperature:32,temperature_unit:'°F'}}),f({id:'climate.x',a:{current_temperature:77}}),f({id:'climate.x',a:{current_temperature:25}})],[25,25,0,25,25])});

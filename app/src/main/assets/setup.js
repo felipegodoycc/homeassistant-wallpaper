@@ -69,7 +69,8 @@ function pintar(){
   campo(`equipos.${i}.nombre`,q.nombre,tr('Nombre'))
   +`<label>${tr('Dispositivos')}</label>`+q.ids.map((id,j)=>`<button type="button" class="elige" data-elige="equipos.${i}.ids.${j}">${esc(nombre(id))}</button>`).join('')
   +`<button type="button" class="elige" data-elige="equipos.${i}.ids.${q.ids.length}">${tr('Agregar otro')}</button>`
-  +elige(`equipos.${i}.detalle`,q.detalle,tr('Dato adicional (opcional)'))
+  +`<label>${tr('Datos adicionales (opcional)')}</label>`+q.detalle.map((id,j)=>`<button type="button" class="elige" data-elige="equipos.${i}.detalle.${j}">${esc(nombre(id))}</button>`).join('')
+  +(q.detalle.length<MAX_DATOS?`<button type="button" class="elige" data-elige="equipos.${i}.detalle.${q.detalle.length}">${tr('Agregar dato')}</button>`:'')
   +`<label>${tr('Ícono')}<select data-campo="equipos.${i}.icono">${opciones(ICONOS,q.icono,tr('Automático'))}</select></label>`
   +`<label>${tr('Destacar cuando')}<select data-cond="${i}">${opciones(CONDICIONES,v?.cond,tr('Nunca'))}</select></label>`
   +(v?(v.cond==='encendido'?'':campo(`equipos.${i}.aviso.valor`,v.valor,tr('Valor')))+elige(`equipos.${i}.aviso.id`,v.id,tr('Mirar otro sensor (opcional)'))+campo(`equipos.${i}.aviso.texto`,v.texto,tr('Frase del aviso (opcional)'),`placeholder="${tr('La puerta está abierta')}"`):'')
@@ -88,13 +89,13 @@ function nuevoEquipo(id){
  const clave=id.split('.')[1].split('_')[0],resto=estados.get(id)?.a.device_class==='enum'?[...estados].find(([i,e])=>restante(i,e)&&i.split('.')[1].split('_')[0]===clave)?.[0]:'';
  let n=nombre(id);
  if(resto){const a=n.split(' '),b=nombre(resto).split(' '),k=a.findIndex((p,i)=>p!==b[i]);if(k>0)n=a.slice(0,k).join(' ')}
- return{nombre:n,ids:[id],detalle:resto??'',icono:'',aviso:null};
+ return{nombre:n,ids:[id],detalle:resto?[resto]:[],icono:'',aviso:null};
 }
 
 // que: 'temp' o 'hum' limita la lista a lo que mide eso; actual: el id elegido hoy.
 let busco=null,tipo='',tecnicos=false;
-function buscar(alElegir,titulo,actual='',que='',opcional=false){
- busco={alElegir,actual,que,opcional};tipo='';tecnicos=false;$('queBusco').textContent=titulo;$('busca').value='';
+function buscar(alElegir,titulo,actual='',que='',opcional=false,cerca=''){
+ busco={alElegir,actual,que,opcional,cerca};tipo='';tecnicos=false;$('queBusco').textContent=titulo;$('busca').value='';
  $('buscador').showModal();listar();$('busca').focus();
 }
 const sirve=(id,e)=>busco.que==='clima'?dominio(id)==='weather':!busco.que||tipoDe(id,e)===busco.que||['climate','weather'].includes(dominio(id))&&Number.isFinite(medida(e,id,busco.que));
@@ -118,11 +119,14 @@ function listar(){
  $('cuenta').textContent=q?r.length===1?tr('1 resultado para "{0}"',q):tr('{0} resultados para "{1}"',r.length,q):tr('{0} disponibles',r.length);
  // Sin buscar ni filtrar, unos pocos por tipo; el resto está a un toque.
  const resumen=!q&&!tipo&&!busco.que,veces={};for(const x of todos)veces[x.n]=(veces[x.n]??0)+1;
- let h='';
+ const valor=x=>dominio(x.id)==='number'&&x.t?tr('Programada: {0}',texto(x.id,x.e,x.n)):texto(x.id,x.e,x.n);
+ const fila=x=>`<button type="button" data-id="${esc(x.id)}" ${x.id===busco.actual?'aria-current="true"':''}><b>${marcar(x.n,palabras)}${veces[x.n]>1||!porNombre(x)?`<small>${marcar(x.id,palabras)}</small>`:''}</b><span>${esc(valor(x))}</span></button>`;
+ const mismos=!q&&!tipo&&busco.cerca?parientes(estados,busco.cerca).map(id=>({id,e:estados.get(id),n:nombre(id).replace(/\s+/g,' ').trim(),t:tipoDe(id,estados.get(id))})).sort((a,b)=>hay(b.e)-hay(a.e)||a.n.localeCompare(b.n)):[];
+ let h=mismos.length?`<h3>${tr('Del mismo equipo')}</h3>`+mismos.map(fila).join(''):'';
  for(const t of orden){
   const g=r.filter(x=>(x.t??'otro')===t);if(!g.length)continue;
   const tope=resumen?4:60;
-  h+=(tipo||busco.que?'':`<h3>${tr(TIPOS[t])}</h3>`)+g.slice(0,tope).map(x=>`<button type="button" data-id="${esc(x.id)}" ${x.id===busco.actual?'aria-current="true"':''}><b>${marcar(x.n,palabras)}${veces[x.n]>1||!porNombre(x)?`<small>${marcar(x.id,palabras)}</small>`:''}</b><span>${esc(texto(x.id,x.e,x.n))}</span></button>`).join('')
+  h+=(tipo||busco.que?'':`<h3>${tr(TIPOS[t])}</h3>`)+g.slice(0,tope).map(fila).join('')
    +(g.length>tope?resumen?`<button type="button" class="mas" data-tipo="${t}">${tr('Ver los {0}',g.length)}</button>`:`<p>${tr('Hay {0} más. Escribe para acotar.',g.length-tope)}</p>`:'');
  }
  $('lista').innerHTML=(busco.opcional&&busco.actual&&!q?`<button type="button" class="mas" data-id="">${tr('Quitar la selección actual')}</button>`:'')
@@ -178,7 +182,7 @@ $('casa').onclick=e=>{
  }
  if(d.elige){
   const c=d.elige,actual=c.split('.').reduce((x,y)=>x?.[y],cfg)??'',que=/\.(temp|hum|clima)$/.exec(c)?.[1]??'';
-  return buscar(id=>poner(c,id),tr(que==='temp'?'Elige la temperatura':que==='clima'?'Elige el lugar':que?'Elige la humedad':'Elige un dispositivo'),actual,que,que!=='clima');
+  return buscar(id=>poner(c,id),tr(que==='temp'?'Elige la temperatura':que==='clima'?'Elige el lugar':que?'Elige la humedad':'Elige un dispositivo'),actual,que,que!=='clima',/^equipos\.\d+\./.test(c)?cfg.equipos[c.split('.')[1]].ids[0]:'');
  }
  if(b.id==='masA')return buscar(id=>{if(id){cfg.ambientes.push({nombre:nombre(id),temp:id,hum:''});abiertos.add('a'+(cfg.ambientes.length-1))}},tr('Elige la temperatura'),'','temp');
  if(b.id==='masE')return buscar(id=>{if(id){cfg.equipos.push(nuevoEquipo(id));abiertos.add('e'+(cfg.equipos.length-1))}},tr('Elige un dispositivo'));

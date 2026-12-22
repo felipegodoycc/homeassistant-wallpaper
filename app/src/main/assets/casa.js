@@ -1,9 +1,9 @@
 // Lógica compartida por el salvapantallas y la página de configuración.
 // Entidad: {s: estado, a: atributos}. Config:
-// {exterior:{temp,hum,clima,agenda:[calendarios], que reemplaza al pronóstico, solo: true para ver el calendario sin temperatura}, ambientes:[{nombre,temp,hum}], equipos:[{nombre,ids,detalle,icono,aviso:{id,cond,valor,texto}}], noche: % de brillo, idioma: sin él manda el del equipo, doce: true para hora de 12 horas, tema, plantilla (solo en Cielo), rotar: false para no alternar, consumo:[sensores de potencia que se suman]}
+// {exterior:{temp,hum,clima,agenda:[calendarios], que reemplaza al pronóstico, solo: true para ver el calendario sin temperatura}, ambientes:[{nombre,temp,hum}], equipos:[{nombre,ids,detalle:[datos que se suman al estado],icono,aviso:{id,cond,valor,texto}}], noche: % de brillo, idioma: sin él manda el del equipo, doce: true para hora de 12 horas, tema, plantilla (solo en Cielo), rotar: false para no alternar, consumo:[sensores de potencia que se suman]}
 // Afuera muestra el sensor (temp y hum) o, si clima tiene una entidad, solo el clima.
 if(typeof module!=='undefined')Object.assign(globalThis,require('./idiomas.js'));
-const MAX_AMBIENTES=6,MAX_EQUIPOS=24;
+const MAX_AMBIENTES=6,MAX_EQUIPOS=24,MAX_DATOS=3;
 const PLANTILLAS={ligera:{nombre:'Ligera',ambientes:3,equipos:0},normal:{nombre:'Normal',ambientes:3,equipos:8},densa:{nombre:'Densa',ambientes:6,equipos:15}};
 const TEMAS={cielo:{nombre:'Cielo',texto:'El cielo cambia con la hora.'},orbita:{nombre:'Órbita',texto:'Un anillo de 24 horas con el sol. Con el clima, muestra la temperatura de cada hora.',ambientes:3,equipos:8},pixel:{nombre:'Pixel',texto:'Una casa de videojuego que muestra tus luces y tu puerta.',ambientes:3,equipos:8},tinta:{nombre:'Tinta',texto:'Fondo negro. Es el que menos luz emite.',ambientes:3,equipos:8},
  analogico:{nombre:'Analógico',texto:'Reloj de agujas, medidores y luces piloto. Sin sensores de consumo, muestra la humedad.',ambientes:3,equipos:8,lienzo:true},cordillera:{nombre:'Cordillera',texto:'Cada cerro es la temperatura de un ambiente en las últimas 24 horas.',ambientes:3,equipos:8,lienzo:true,historial:true},
@@ -56,6 +56,7 @@ const decimal=(v,d)=>String(d==null?Math.round(v*10)/10:v.toFixed(d)).replace('.
 const TIPOS={luz:'Luces',puerta:'Puertas y ventanas',clima:'Clima',temp:'Temperatura',hum:'Humedad',presencia:'Presencia',energia:'Energía',enchufe:'Interruptores',otro:'Otros'};
 function tipoDe(id,e){
  const d=dominio(id),c=e.a.device_class;
+ if(d==='number')return/^°/.test(e.a.unit_of_measurement??'')?'otro':null; // una temperatura programada, no medida
  if(d==='sensor')return c==='temperature'?'temp':c==='humidity'?'hum':['battery','power','energy','current','voltage','duration'].includes(c)?'energia':'otro';
  if(d==='binary_sensor')return[...APERTURAS,'lock'].includes(c)?'puerta':['motion','occupancy','presence','moving'].includes(c)?'presencia':'otro';
  return{light:'luz',cover:'puerta',lock:'puerta',climate:'clima',weather:'clima',fan:'clima',humidifier:'clima',water_heater:'clima',person:'presencia',device_tracker:'presencia',switch:'enchufe',input_boolean:'enchufe',vacuum:'otro',media_player:'otro',alarm_control_panel:'otro',input_number:'otro',sun:'otro'}[d]??null;
@@ -117,6 +118,18 @@ function texto(id,e,nombre='',ahora=new Date()){
  return s;
 }
 
+// Un dato que acompaña al estado: "1°C", "modo express apagado", "58 ciclos". Lleva nombre si solo no se entiende.
+function dato(id,e,principal,ahora){
+ const palabras=x=>String(x?.a.friendly_name??'').trim().split(/\s+/),a=palabras(e),b=palabras(principal).map(norma),k=a.findIndex((p,i)=>norma(p)!==b[i]);
+ const nombre=(k<0?[]:a.slice(k)).join(' '),x=texto(id,e,nombre,ahora),t=x[0].toLowerCase()+x.slice(1),n=nombre&&nombre[0].toLowerCase()+nombre.slice(1);
+ return!n?t:['on','off'].includes(e.s)&&[undefined,'switch','outlet'].includes(e.a.device_class)?`${n} ${t}`:!e.a.unit_of_measurement&&!e.a.device_class&&Number.isFinite(+e.s)?`${t} ${n}`:t;
+}
+// Lo demás que entrega el mismo aparato: se llama igual o su id empieza igual.
+function parientes(estados,id){
+ const claves=i=>[norma(estados.get(i)?.a.friendly_name).split(' ')[0],i.split('.')[1]?.split('_')[0]].filter(Boolean),mias=claves(id);
+ return[...estados.keys()].filter(i=>i!==id&&!['button','event','update','image'].includes(dominio(i))&&claves(i).some(c=>mias.includes(c)));
+}
+
 function iconoDe(id,e){
  const c=e?.a?.device_class,d=dominio(id);
  if(['sensor','binary_sensor','switch'].includes(d)&&/lavadora|secadora|washer|dryer/.test(norma(id+' '+(e?.a?.friendly_name??''))))return'lavadora';
@@ -141,7 +154,7 @@ function limpiar(c){
   tema:c.tema!=='cielo'&&Object.hasOwn(TEMAS,c.tema)?c.tema:undefined,plantilla:Object.hasOwn(PLANTILLAS,c.plantilla)?c.plantilla:undefined,rotar:c.rotar===false?false:undefined,consumo:(w=>w.length?w:undefined)(l(c.consumo).map(t).filter(i=>dominio(i)==='sensor').slice(0,20)),
   exterior:(x=>{const agenda=l(x.agenda).map(t).filter(i=>dominio(i)==='calendar').slice(0,30),solo=agenda.length>0&&x.solo===true;return{temp:t(x.temp),hum:t(x.hum),clima:solo?'':t(x.clima),agenda:agenda.length?agenda:undefined,solo:solo||undefined}})(o(c.exterior)),
   ambientes:l(c.ambientes).slice(0,MAX_AMBIENTES).map(o).map(a=>({nombre:t(a.nombre),temp:t(a.temp),hum:t(a.hum)})),
-  equipos:l(c.equipos).slice(0,MAX_EQUIPOS).map(o).map(q=>{const v=o(q.aviso);return{nombre:t(q.nombre),ids:l(q.ids).slice(0,30).map(t).filter(Boolean),detalle:t(q.detalle),icono:Object.hasOwn(I,q.icono)?q.icono:'',
+  equipos:l(c.equipos).slice(0,MAX_EQUIPOS).map(o).map(q=>{const v=o(q.aviso);return{nombre:t(q.nombre),ids:l(q.ids).slice(0,30).map(t).filter(Boolean),detalle:(Array.isArray(q.detalle)?q.detalle:[q.detalle]).map(t).filter(Boolean).slice(0,MAX_DATOS),icono:Object.hasOwn(I,q.icono)?q.icono:'',
    aviso:Object.hasOwn(CONDICIONES,v.cond)?{id:t(v.id),cond:v.cond,valor:t(Number.isFinite(v.valor)?String(v.valor):v.valor),texto:t(v.texto)}:null}})};
 }
 
@@ -151,7 +164,7 @@ const modoDe=x=>x.agenda?x.solo?'agenda':x.clima?'clima+agenda':'sensor+agenda':
 const modosCon=(clima,agenda)=>Object.keys(MODOS).filter(m=>(clima||!m.includes('clima'))&&(agenda?.length||!m.includes('agenda')));
 function ponerModo(x,modo,clima,agenda){x.clima=modo.includes('clima')?clima:'';x.agenda=modo.includes('agenda')?agenda:undefined;x.solo=modo==='agenda'||undefined}
 
-const idsDe=c=>[...new Set([...c.exterior.solo?[]:c.exterior.clima?[c.exterior.clima]:[c.exterior.temp,c.exterior.hum],...c.consumo??[],...c.ambientes.flatMap(a=>[a.temp,a.hum]),...c.equipos.flatMap(q=>[...q.ids,q.detalle,q.aviso?.id])].filter(Boolean))];
+const idsDe=c=>[...new Set([...c.exterior.solo?[]:c.exterior.clima?[c.exterior.clima]:[c.exterior.temp,c.exterior.hum],...c.consumo??[],...c.ambientes.flatMap(a=>[a.temp,a.hum]),...c.equipos.flatMap(q=>[...q.ids,...q.detalle,q.aviso?.id])].filter(Boolean))];
 
 // Primera propuesta a partir de lo que hay en la casa: Map(id -> entidad).
 function proponer(estados){
@@ -246,7 +259,7 @@ function modelo(estados,config,pronostico=[],ahora=new Date(),porHora=[],eventos
   const vivos=q.ids.filter(i=>hay(e(i))),prendidos=vivos.filter(i=>encendido(e(i))||e(i).s==='playing'||e(i).s==='cleaning');
   let t=grupo?!vivos.length?tr('Sin datos'):!prendidos.length?tr('Todo apagado o cerrado'):prendidos.length===1?`${e(prendidos[0]).a.friendly_name??'1'}: ${texto(prendidos[0],e(prendidos[0]),String(e(prendidos[0]).a.friendly_name??'')).toLowerCase()}`:tr('{0} de {1}',prendidos.length,q.ids.length):texto(id,e(id),q.nombre,ahora);
   if(grupo&&vivos.length&&q.ids.every(i=>dominio(i)==='light'))t=!prendidos.length?tr('Apagadas'):prendidos.length===1?tr('{0} encendida',e(prendidos[0]).a.friendly_name??'1'):tr('{0} encendidas',prendidos.length);
-  if(q.detalle&&hay(e(q.detalle))&&!(restante(q.detalle,e(q.detalle))&&!(Date.parse(e(q.detalle).s)>ahora))){const x=texto(q.detalle,e(q.detalle),'',ahora);t+=', '+x[0].toLowerCase()+x.slice(1)}
+  for(const i of q.detalle)if(hay(e(i))&&!(restante(i,e(i))&&!(Date.parse(e(i).s)>ahora)))t+=', '+dato(i,e(i),e(id),ahora);
   const activos=vivos.filter(i=>dominio(i)==='climate'?e(i).s!=='off':e(i).a?.device_class==='enum'?Object.hasOwn(MARCHA,e(i).s):prendidos.includes(i)&&(['light','switch','fan','input_boolean','media_player','vacuum','cover','lock'].includes(dominio(i))||[...APERTURAS,'lock'].includes(e(i).a?.device_class)));
   let clase=activos.length?'on':'';
   const clima=e(activos.find(i=>dominio(i)==='climate')),tono={cool:'frio',heat:'calor'}[clima?.s]??{cooling:'frio',heating:'calor'}[clima?.a?.hvac_action]??'';
@@ -275,4 +288,4 @@ function horaCielo(h,sol){
 }
 // oscuro: 0 de día, 1 en plena noche.
 const sombra=(oscuro,noche=NOCHE.normal)=>oscuro*(1-noche/100);
-if(typeof module!=='undefined')module.exports={ESTADOS,CONDICIONES,serie,enWatts,MODOS,modoDe,modosCon,ponerModo,agendaDe,calendariosDe,restante,TEMAS,TIEMPO,plantillaDe,climaDe,pagina,MAX_EQUIPOS,PLANTILLAS,I,ICONOS,TIPOS,tipoDe,texto,iconoDe,limpiar,idsDe,proponer,aplicar,modelo,horaCielo,sombra};
+if(typeof module!=='undefined')module.exports={dato,parientes,ESTADOS,CONDICIONES,serie,enWatts,MODOS,modoDe,modosCon,ponerModo,agendaDe,calendariosDe,restante,TEMAS,TIEMPO,plantillaDe,climaDe,pagina,MAX_EQUIPOS,PLANTILLAS,I,ICONOS,TIPOS,tipoDe,texto,iconoDe,limpiar,idsDe,proponer,aplicar,modelo,horaCielo,sombra};

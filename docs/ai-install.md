@@ -186,7 +186,7 @@ Each item in `equipos`:
 |---|---|
 | `nombre` | The name on screen |
 | `ids` | List of entities. With several, the TV shows how many are on |
-| `detalle` | An extra entity, such as a washer's remaining time |
+| `detalle` | One entity or a list of up to 3, shown after the state: a washer's remaining time, or the fridge and freezer temperatures. LG `number.*` temperatures are the set values, not measurements |
 | `icono` | `ac`, `luz`, `puerta`, `ventana`, `refri`, `agua`, `robot`, `mascota`, `bateria`, `enchufe`, `candado`, `persona`, `tv`, `lavadora`, `sensor`. Without it, chosen automatically |
 | `aviso` | An alert, or `null` |
 | `aviso.cond` | `encendido` (open or on), `menor` (below), `mayor` (above), `distinto` (different from), `contiene` (contains) |
