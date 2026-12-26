@@ -226,7 +226,7 @@ function pintar(){
 let plano=null;
 function ponerPlano(json){
  try{plano=limpiarPlano(JSON.parse(json))}catch{plano=null}
- $('plano').innerHTML=plano?`<img src="${plano.dia}" alt=""><img id="planoNoche" src="${plano.noche}" alt="">${plano.puntos.flatMap(q=>q.luz.map(x=>q.tinte?`<div class="luz" data-p="${q.id}" style="background-image:url(${x})"></div>`:`<img class="luz" data-p="${q.id}" src="${x}" alt="">`)).join('')}<div id="puntos"></div>`:'';
+ $('plano').innerHTML=plano?`<img src="${plano.dia}" alt=""><img id="planoNoche" src="${plano.noche}" alt="">${plano.puntos.flatMap(q=>q.luz.map(x=>q.tinte?`<div class="luz${q.pieza?' brillo':''}" data-p="${q.id}" style="background-image:url(${x})"></div>`:`<img class="luz${q.pieza?' brillo':''}" data-p="${q.id}" src="${x}" alt="">`)).join('')}<div id="puntos"></div>`:'';
  if(plano)$('plano').style.setProperty('--r',plano.ancho/plano.alto);
  if(config.tema==='plano')pintar();
 }
@@ -388,7 +388,9 @@ function draw(){
  if(escena!==dibujada)$('escena').innerHTML=dibujada=escena;
  if($('planoNoche')){
   const q=plano.puntos.find(q=>q.natural),s=Date.now()<verDia?null:estados.get(config.plano?.[q?.id]?.[0]);
-  $('planoNoche').style.opacity=(1-luzNatural(h,oscuro,s?.a.device_class==='illuminance'?parseFloat(s.s):NaN)).toFixed(2);
+  const luces=$('plano').querySelector('.prendida:not(.brillo)'); // como una cámara: con luces baja el día, para que se vea el color de cada una
+  const sol=(luzNatural(h,oscuro,s?.a.device_class==='illuminance'?parseFloat(s.s):NaN)*(luces?.55:1)).toFixed(2);
+  $('planoNoche').style.opacity=1-sol;$('plano').style.setProperty('--sol',sol);
  }
  $('dim').style.opacity=sombra(oscuro,config.noche,config.dia);
  const day=h>6.500&&h<20.900,p=day?(h-6.500)/14.400:((h+24-20.900)%24)/9.600;

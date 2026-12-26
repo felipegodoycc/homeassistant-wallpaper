@@ -40,7 +40,7 @@ All images must be embedded and have the same size and view. The file can be up 
 
 ## What you see
 
-Lights with `luz` light up their room and have no text or line. You can add up to 10 devices to each of these points. If you control a light with a switch, leave out its `pieza`; a switch with `pieza` is shown as a device.
+Lights with `luz` light up their room and have no text or line. While one is on by day, the plan darkens a little so that its color can be seen. You can add up to 10 devices to each of these points. If you control a light with a switch, leave out its `pieza`; a switch with `pieza` is shown as a device.
 
 Everything else is written next to its room:
 
