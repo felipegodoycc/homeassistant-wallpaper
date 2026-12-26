@@ -208,7 +208,7 @@ function puntosDe(plano,estados,config){
   if(!e||!q.luz.length&&id!==todos[0])return{...q,tipo:''};
   const on=ids.some(i=>{const x=estados.get(i);return dominio(i)==='climate'?x.s!=='off':x.a.device_class==='enum'?Object.hasOwn(MARCHA,x.s):encendido(x)||['playing','cleaning','returning'].includes(x.s)});
   if(q.luz.length)return{...q,tipo:'luz',on};
-  const mide=i=>dominio(i)==='sensor'&&estados.get(i).a.unit_of_measurement&&Number.isFinite(+estados.get(i).s);
+  const mide=i=>['sensor','number'].includes(dominio(i))&&estados.get(i).a.unit_of_measurement&&Number.isFinite(+estados.get(i).s);
   const resto=ids.slice(1).filter(i=>mide(i)||on&&restante(i,estados.get(i))).map(i=>texto(i,estados.get(i))).join(' · '),icono=iconoDe(id,e,q.nombre);
   if(tipoDe(id,e)==='temp'||mide(id)&&/^°[CF]$/.test(e.a.unit_of_measurement)){const t=decimal(parseFloat(e.s),1)+'°';return{...q,tipo:'temp',texto:t,resto,aviso,icono,fila:`${q.nombre} ${t}`}}
   if(mide(id))return{...q,tipo:'dato',aviso,icono,fila:[`${q.nombre} ${texto(id,e,q.nombre)}`,resto].filter(Boolean).join(' · ')};
