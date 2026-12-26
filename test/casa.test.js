@@ -161,6 +161,11 @@ test('plano: el orden de las filas no cruza sus líneas',()=>{
  assert.equal(new Set(o).size,4);for(let i=0;i<4;i++)for(let j=0;j<i;j++)assert.ok(!corta(l[i],l[j]));
  assert.deepEqual([c.sinCruces(0),c.sinCruces(2,()=>1)],[[],[0,1]])});
 
+test('plano: la luz natural sigue al sensor, o al sol si no hay, y de noche no la engaña una lámpara',()=>{
+ const l=c.luzNatural;assert.equal(l(13.7,0),1);assert.equal(l(0,1),0);assert.equal(l(0,1,500),0);assert.equal(l(13.7,0,5000),1);assert.equal(l(13.7,0,0),0);
+ assert.ok(l(7.5,0)<l(9,0)&&l(9,0)<1);assert.ok(l(13.7,0,50)<l(13.7,0,400)&&l(13.7,0,400)<.8);assert.equal(l(9,0,NaN),l(9,0));
+ for(let h=0,a=l(0,1,3000);h<=24;h+=.05){const b=l(h,h<6||h>21?1:0,3000);assert.ok(Math.abs(a-b)<.16);a=b}});
+
 test('plano: cada pieza dice si está ocupada solo con sensores de presencia',()=>{
  const W='data:image/webp;base64,AAAA',p=c.limpiarPlano({ancho:900,alto:900,dia:W,piezas:[{id:'a',nombre:'A',x:0,y:0},{id:'b',nombre:'B',x:0,y:0}],puntos:[['p','a'],['q','a'],['m','b']].map(([id,pieza])=>({id,pieza,x:1,y:1}))});
  const ver=(x,y)=>c.fichasDe(p,c.puntosDe(p,new Map([['binary_sensor.p',{s:x,a:{device_class:'occupancy'}}],['binary_sensor.q',{s:y,a:{device_class:'presence'}}],['binary_sensor.m',{s:'off',a:{device_class:'motion'}}]]),{plano:{p:['binary_sensor.p'],q:['binary_sensor.q'],m:['binary_sensor.m']}})).map(z=>[z.id,z.ocupada]);

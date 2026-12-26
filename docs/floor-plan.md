@@ -34,6 +34,7 @@ The app does not draw the plan. You load one JSON file from the phone page: choo
 | `pieza` | The `id` of the room that shows this point's values |
 | `luz` | Up to 4 images, on a black background, blended over the plan while the device is on. For a light, what it lights up. For any other device, its glow: a ring on the washer, the air from the air conditioner |
 | `tinte` | `true` for lights that change color. Draw their `luz` in white: the plan gives it the color Home Assistant reports |
+| `natural` | `true` for the point whose first device is an illuminance sensor that measures daylight, outside or by a window |
 
 All images must be embedded and have the same size and view. The file can be up to 8 MB.
 
@@ -43,6 +44,7 @@ Lights with `luz` light up their room and have no text or line. You can add up t
 
 Everything else is written next to its room:
 
+- The plan goes from `noche` to `dia` with the daylight. It follows the sensor of the `natural` point, or the height of the sun if there is none or it has no value. After sunset the sensor is ignored, so a lamp next to it does not look like daylight.
 - The first temperature sensor of the room is the large number. A second sensor in the same point, such as humidity, goes next to it.
 - Up to 4 lines follow: first alerts and what is on, in the order that keeps their lines from crossing, then other values such as a battery level.
 - A blue line joins each device that is on with its place on the plan. A yellow line does the same for open doors and windows, leaks and the alerts you set in **Devices**.

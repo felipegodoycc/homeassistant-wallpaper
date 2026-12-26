@@ -386,7 +386,10 @@ function draw(){
  $('tv').style.background=lienzo?lienzo.fondo:tema==='tinta'?'#000':tema==='pixel'?`linear-gradient(${c[0]} 25%,${c[1]} 25% 48%,${c[2]} 48%)`:tema==='orbita'?`linear-gradient(rgba(6,12,28,.5) 0 100%),radial-gradient(circle at ${flip?1380:540}px 540px,${c[1]},${c[0]} 75%)`:`linear-gradient(${c})`;
  const escena=lienzo?lienzo.escena:tema==='orbita'?anillo(d,estados.get('sun.sun'),config.exterior.clima?pronostico.hourly:[],flip,agenda?.lista):tema==='pixel'?casaPixel(h,casa,flip,!!document.querySelector('.dias,.agenda')):'';
  if(escena!==dibujada)$('escena').innerHTML=dibujada=escena;
- if($('planoNoche'))$('planoNoche').style.opacity=oscuro;
+ if($('planoNoche')){
+  const q=plano.puntos.find(q=>q.natural),s=Date.now()<verDia?null:estados.get(config.plano?.[q?.id]?.[0]);
+  $('planoNoche').style.opacity=(1-luzNatural(h,oscuro,s?.a.device_class==='illuminance'?parseFloat(s.s):NaN)).toFixed(2);
+ }
  $('dim').style.opacity=sombra(oscuro,config.noche,config.dia);
  const day=h>6.500&&h<20.900,p=day?(h-6.500)/14.400:((h+24-20.900)%24)/9.600;
  $('sun').style.left=p*100+'%';$('sun').style.top=100-Math.sin(p*Math.PI)*85+'%';

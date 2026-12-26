@@ -197,7 +197,7 @@ function limpiarPlano(p){
  if(!p||!lado(p.ancho)||!lado(p.alto)||!img(p.dia))return null;
  const sitio=q=>q&&typeof q.id==='string'&&CLAVE.test(q.id)&&!(q.id in {})&&q.x>=0&&q.x<=p.ancho&&q.y>=0&&q.y<=p.alto,base=q=>({id:q.id,nombre:String(q.nombre??q.id).slice(0,60),x:+q.x,y:+q.y});
  return{ancho:p.ancho,alto:p.alto,dia:img(p.dia),noche:img(p.noche)||img(p.dia),piezas:l(p.piezas).filter(sitio).slice(0,8).map(base),
-  puntos:l(p.puntos).filter(sitio).slice(0,MAX_PUNTOS).map(q=>({...base(q),pieza:String(q.pieza??''),luz:l(q.luz).map(img).filter(Boolean).slice(0,4),tinte:q.tinte===true}))};
+  puntos:l(p.puntos).filter(sitio).slice(0,MAX_PUNTOS).map(q=>({...base(q),pieza:String(q.pieza??''),luz:l(q.luz).map(img).filter(Boolean).slice(0,4),tinte:q.tinte===true,natural:q.natural===true}))};
 }
 const vatios=e=>e.a.device_class==='power'?+e.s*({W:1,kW:1000}[e.a.unit_of_measurement]??0):0;
 // El color que informa una luz. Los blancos se suavizan: el valor de Home Assistant se ve muy naranja en pantalla.
@@ -370,4 +370,10 @@ function horaCielo(h,sol){
 }
 // oscuro: 0 de día, 1 en plena noche. La noche nunca brilla más que el día.
 const sombra=(oscuro,noche=NOCHE.normal,dia=DIA.normal)=>1-(dia+(Math.min(noche,dia)-dia)*oscuro)/100;
-if(typeof module!=='undefined')module.exports={limpiarPlano,puntosDe,fichasDe,sinCruces,dato,parientes,ESTADOS,CONDICIONES,serie,enWatts,MODOS,modoDe,modosCon,ponerModo,agendaDe,calendariosDe,restante,TEMAS,TIEMPO,plantillaDe,climaDe,pagina,MAX_EQUIPOS,PLANTILLAS,I,ICONOS,TIPOS,tipoDe,texto,iconoDe,limpiar,idsDe,proponer,aplicar,modelo,horaCielo,sombra};
+// Cuánta luz entra por las ventanas, de 0 a 1. h es la hora de horaCielo; lux, lo que mide el sensor, si hay.
+// El sol pone el máximo: de noche, una lámpara cerca del sensor no es luz natural.
+function luzNatural(h,oscuro,lux){
+ const alto=h>6.5&&h<20.9?Math.sin((h-6.5)/14.4*Math.PI):0,borde=.15*(1-oscuro),hasta=k=>Math.min(1,borde+k*alto);
+ return Number.isFinite(lux)&&lux>=0?Math.min(hasta(4),Math.min(1,Math.log10(lux+1)/Math.log10(3001))**1.5):hasta(1.4);
+}
+if(typeof module!=='undefined')module.exports={luzNatural,limpiarPlano,puntosDe,fichasDe,sinCruces,dato,parientes,ESTADOS,CONDICIONES,serie,enWatts,MODOS,modoDe,modosCon,ponerModo,agendaDe,calendariosDe,restante,TEMAS,TIEMPO,plantillaDe,climaDe,pagina,MAX_EQUIPOS,PLANTILLAS,I,ICONOS,TIPOS,tipoDe,texto,iconoDe,limpiar,idsDe,proponer,aplicar,modelo,horaCielo,sombra};
