@@ -111,12 +111,13 @@
 #plano{display:none}
 .plano{color:#aab3c8!important}
 .plano #plano{display:block;position:absolute;right:60px;top:540px;width:min(1220px,1000px*var(--r,1));aspect-ratio:var(--r,1);transform:translateY(-50%)}.plano .flip #plano{right:auto;left:60px}
-#plano img{position:absolute;inset:0;width:100%;height:100%}#plano .luz{mix-blend-mode:screen;opacity:0;transition:opacity 1s}
+#plano :is(img,.luz){position:absolute;inset:0;width:100%;height:100%}#plano div.luz{background:#fff 0 0/100% 100%;background-blend-mode:multiply}#plano .luz{mix-blend-mode:screen;opacity:0;transition:opacity 1s}
 #plano>p{margin:440px 0 0;width:900px;text-align:center;font-size:36px}
 #puntos,#lineas{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #lineas path{fill:none;stroke:#7fdcff;stroke-width:2}#lineas .aviso{stroke:#ffd166;stroke-width:3}
 .punto{position:absolute;width:12px;height:12px;border-radius:50%;transform:translate(-50%,-50%);background:#7fdcff;box-shadow:0 0 0 6px rgba(127,220,255,.28)}.punto.aviso{width:18px;height:18px;background:#ffd166;box-shadow:0 0 0 8px rgba(255,209,102,.35)}
 .ficha{position:absolute;width:max-content;color:#aab3c8}.ficha h3{margin:0;font-size:28px;font-weight:500;line-height:1.2}
+.ficha h3{display:flex;align-items:center;gap:16px;width:max-content}.ficha h3 span{display:flex;align-items:center;gap:6px;font-size:24px;font-weight:400;opacity:.65}.ficha h3 svg{width:25px;height:25px}.ficha h3 .ocupada{opacity:1;color:#7fdcff}
 .ficha .grado{display:flex;align-items:baseline;gap:12px;width:max-content}.ficha b{font-size:62px;font-weight:500;line-height:1.1;letter-spacing:-.02em;color:#d5dbe9}.ficha .grado span{font-size:29px}
 .ficha p{display:flex;align-items:flex-start;gap:10px;margin:7px 0 0;font-size:27px;line-height:1.2}.ficha p.activo{color:#d5dbe9}.ficha p.aviso{color:#ffd166}
 .ficha svg{flex:none;width:31px;height:31px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;background:none;box-shadow:none;border-radius:0;padding:0;margin:0}.ficha .activo svg{color:#7fdcff}

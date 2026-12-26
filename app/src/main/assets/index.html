@@ -226,16 +226,16 @@ function pintar(){
 let plano=null;
 function ponerPlano(json){
  try{plano=limpiarPlano(JSON.parse(json))}catch{plano=null}
- $('plano').innerHTML=plano?`<img src="${plano.dia}" alt=""><img id="planoNoche" src="${plano.noche}" alt="">${plano.puntos.flatMap(q=>q.luz.map(x=>`<img class="luz" data-p="${q.id}" src="${x}" alt="">`)).join('')}<div id="puntos"></div>`:'';
+ $('plano').innerHTML=plano?`<img src="${plano.dia}" alt=""><img id="planoNoche" src="${plano.noche}" alt="">${plano.puntos.flatMap(q=>q.luz.map(x=>q.tinte?`<div class="luz" data-p="${q.id}" style="background-image:url(${x})"></div>`:`<img class="luz" data-p="${q.id}" src="${x}" alt="">`)).join('')}<div id="puntos"></div>`:'';
  if(plano)$('plano').style.setProperty('--r',plano.ancho/plano.alto);
  if(config.tema==='plano')pintar();
 }
 function pintarPlano(){
  if(!plano){$('plano').innerHTML=`<p>${tr('Carga el plano de tu casa desde el teléfono.')}</p>`;return}
  const l=puntosDe(plano,estados,config),fichas=fichasDe(plano,l),pc=(v,t)=>v/t*100+'%',clase=q=>q.aviso?'aviso':q.on?'activo':'';
- for(const x of $('plano').querySelectorAll('.luz'))x.style.opacity=l.find(q=>q.id===x.dataset.p).on?1:0;
+ for(const x of $('plano').querySelectorAll('.luz')){const q=l.find(q=>q.id===x.dataset.p);x.style.opacity=q.on||q.aviso?1:0;if(q.on&&q.tinte)x.style.backgroundColor=q.color||'#fff'}
  $('puntos').innerHTML='<svg id="lineas" aria-hidden="true"></svg>'+l.filter(q=>q.tipo!=='luz'&&(q.on||q.aviso)).map(q=>`<i class="punto ${clase(q)}" style="left:${pc(q.x,plano.ancho)};top:${pc(q.y,plano.alto)}"></i>`).join('')
-  +fichas.map(z=>`<div class="ficha" style="left:${pc(z.x,plano.ancho)};top:${pc(z.y,plano.alto)};max-width:min(340px,${pc(plano.ancho-z.x,plano.ancho)})"><h3>${esc(z.nombre)}</h3>${z.temp?`<div class="grado"><b>${esc(z.temp.texto)}</b><span>${esc(z.temp.resto)}</span></div>`:''}${z.filas.map(q=>`<p class="${clase(q)}"><svg viewBox="0 0 24 24" aria-hidden="true">${I[q.icono]}</svg><span>${esc(q.fila)}</span></p>`).join('')}</div>`).join('');
+  +fichas.map(z=>`<div class="ficha" style="left:${pc(z.x,plano.ancho)};top:${pc(z.y,plano.alto)};max-width:min(340px,${pc(plano.ancho-z.x,plano.ancho)})"><h3>${esc(z.nombre)}${z.ocupada===undefined?'':`<span class="${z.ocupada?'ocupada':''}"><svg viewBox="0 0 24 24" aria-hidden="true">${I.persona}</svg>${tr(z.ocupada?'Ocupado':'Vacío')}</span>`}</h3>${z.temp?`<div class="grado"><b>${esc(z.temp.texto)}</b><span>${esc(z.temp.resto)}</span></div>`:''}${z.filas.map(q=>`<p class="${clase(q)}"><svg viewBox="0 0 24 24" aria-hidden="true">${I[q.icono]}</svg><span>${esc(q.fila)}</span></p>`).join('')}</div>`).join('');
  // Una línea desde cada fila encendida o con aviso hasta su punto.
  const W=$('puntos').offsetWidth,H=$('puntos').offsetHeight,cajas=[...$('puntos').querySelectorAll('.ficha')];
  for(const f of cajas)if(f.offsetTop+f.offsetHeight>H)f.style.top=Math.max(0,H-f.offsetHeight)+'px'; // una ficha larga sube

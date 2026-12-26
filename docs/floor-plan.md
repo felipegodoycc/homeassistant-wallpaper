@@ -32,28 +32,31 @@ The app does not draw the plan. You load one JSON file from the phone page: choo
 | `puntos` | Up to 60 points. `x` and `y` are pixels from the top left corner |
 | `id` | Lowercase letters, numbers and hyphens, 40 at most. Your devices are saved under this name, so keep it if you change the plan |
 | `pieza` | The `id` of the room that shows this point's values |
-| `luz` | Only for lights, up to 4 images: what that light adds, on a black background. It is blended over the plan when the light is on |
+| `luz` | Up to 4 images, on a black background, blended over the plan while the device is on. For a light, what it lights up. For any other device, its glow: a ring on the washer, the air from the air conditioner |
+| `tinte` | `true` for lights that change color. Draw their `luz` in white: the plan gives it the color Home Assistant reports |
 
 All images must be embedded and have the same size and view. The file can be up to 8 MB.
 
 ## What you see
 
-Lights with `luz` light up their room and have no text or line. You can add up to 10 devices to each of these points.
+Lights with `luz` light up their room and have no text or line. You can add up to 10 devices to each of these points. If you control a light with a switch, leave out its `pieza`; a switch with `pieza` is shown as a device.
 
 Everything else is written next to its room:
 
 - The first temperature sensor of the room is the large number. A second sensor in the same point, such as humidity, goes next to it.
 - Up to 4 lines follow: alerts first, then what is on, then other values such as a battery level.
 - A blue line joins each device that is on with its place on the plan. A yellow line does the same for open doors and windows, leaks and the alerts you set in **Devices**.
-- Motion and presence sensors only show a dot while they detect someone.
+- A power sensor counts as on above 10 W.
+- Devices other than lights that have `luz` also glow while they are on or have an alert.
+- Presence and occupancy sensors write **Occupied** or **Empty** next to the room's name. Motion sensors do not, because a room without motion may still have someone in it. All of them show a dot while they detect someone, and their `luz` if they have it, such as a figure in the room.
 
-Points without `luz` take up to 4 devices. The first one decides how the point looks and the sensors after it add their values, such as the time left next to the washer.
+Points without `luz` take up to 4 devices. In every point that shows values, the first one decides how the point looks and the sensors after it add their values, such as the time left next to the washer.
 
 Devices that are not on the plan appear below the clock while they are on or have an alert.
 
 ## How to make the images
 
-Any tool that gives you the same view several times works: a 3D model, a floor plan app or a drawing. Export it once by day, once dark, and once for each light with everything else black.
+Any tool that gives you the same view several times works: a 3D model, a floor plan app or a drawing. Export it once by day, once dark, and once for each light or glow with everything else black.
 
 A LiDAR scan from a phone, exported as GLB, is a good start. Scans have holes and clutter, so expect to redraw some furniture. `design/capturas.js` draws a small invented home in this format, which you can use as an example.
 

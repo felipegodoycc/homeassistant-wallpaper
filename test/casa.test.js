@@ -148,3 +148,14 @@ test('plano: solo imágenes incrustadas y puntos válidos, y cada punto según s
  const aviso={ids:['sensor.h'],nombre:'H',aviso:{id:'',cond:'mayor',valor:'40',texto:''}};assert.ok(c.puntosDe(p,e,{plano:{k:['sensor.h']},equipos:[aviso]})[3].aviso);
  const par={ids:['light.a','light.b'],nombre:'Par',aviso:{id:'',cond:'encendido',valor:'',texto:''}};assert.deepEqual(c.puntosDe(p,e,{plano:{t:['light.a'],p:['light.b']},equipos:[par]}).map(x=>!!x.aviso),[false,false,true,false]);
  e.set('sensor.t',{s:'unavailable',a:{}});assert.equal(c.puntosDe(p,e,{plano:{t:['sensor.t','sensor.h']}})[1].tipo,'')});
+
+test('plano: los equipos con capa brillan y conservan su fila, y las luces toman su color',()=>{
+ const W='data:image/webp;base64,AAAA',q=(id,m)=>({id,nombre:id,x:1,y:1,luz:[W],...m}),p=c.limpiarPlano({ancho:900,alto:900,dia:W,puntos:[q('tira',{tinte:true}),q('lampara',{}),q('horno',{pieza:'a'}),q('foco',{pieza:'a'})]});
+ const ver=(w,color,modo)=>c.puntosDe(p,new Map([['light.t',{s:'on',a:{rgb_color:color,color_mode:modo}}],['switch.l',{s:'on',a:{}}],['sensor.w',{s:w,a:{device_class:'power',unit_of_measurement:'W'}}]]),{plano:{tira:['light.t'],lampara:['switch.l'],horno:['sensor.w'],foco:['light.t']}});
+ const r=ver('900',[255,155,55],'color_temp');assert.deepEqual(r.map(x=>[x.tipo,x.on]),[['luz',true],['luz',true],['dato',true],['luz',true]]);assert.match(r[2].fila,/900/);
+ assert.equal(r[0].color,'rgb(255,190,125)');assert.equal(r[1].color,'');assert.equal(ver('3',[255,0,0],'rgb')[0].color,'rgb(255,0,0)');assert.equal(ver('3',['x);'])[0].color,'');assert.equal(ver('3')[2].on,false)});
+
+test('plano: cada pieza dice si está ocupada solo con sensores de presencia',()=>{
+ const W='data:image/webp;base64,AAAA',p=c.limpiarPlano({ancho:900,alto:900,dia:W,piezas:[{id:'a',nombre:'A',x:0,y:0},{id:'b',nombre:'B',x:0,y:0}],puntos:[['p','a'],['q','a'],['m','b']].map(([id,pieza])=>({id,pieza,x:1,y:1}))});
+ const ver=(x,y)=>c.fichasDe(p,c.puntosDe(p,new Map([['binary_sensor.p',{s:x,a:{device_class:'occupancy'}}],['binary_sensor.q',{s:y,a:{device_class:'presence'}}],['binary_sensor.m',{s:'off',a:{device_class:'motion'}}]]),{plano:{p:['binary_sensor.p'],q:['binary_sensor.q'],m:['binary_sensor.m']}})).map(z=>[z.id,z.ocupada]);
+ assert.deepEqual(ver('off','on'),[['a',true]]);assert.deepEqual(ver('off','unavailable'),[['a',false]]);assert.deepEqual(ver('unavailable','unavailable'),[])});

@@ -197,7 +197,13 @@ function limpiarPlano(p){
  if(!p||!lado(p.ancho)||!lado(p.alto)||!img(p.dia))return null;
  const sitio=q=>q&&typeof q.id==='string'&&CLAVE.test(q.id)&&!(q.id in {})&&q.x>=0&&q.x<=p.ancho&&q.y>=0&&q.y<=p.alto,base=q=>({id:q.id,nombre:String(q.nombre??q.id).slice(0,60),x:+q.x,y:+q.y});
  return{ancho:p.ancho,alto:p.alto,dia:img(p.dia),noche:img(p.noche)||img(p.dia),piezas:l(p.piezas).filter(sitio).slice(0,8).map(base),
-  puntos:l(p.puntos).filter(sitio).slice(0,MAX_PUNTOS).map(q=>({...base(q),pieza:String(q.pieza??''),luz:l(q.luz).map(img).filter(Boolean).slice(0,4)}))};
+  puntos:l(p.puntos).filter(sitio).slice(0,MAX_PUNTOS).map(q=>({...base(q),pieza:String(q.pieza??''),luz:l(q.luz).map(img).filter(Boolean).slice(0,4),tinte:q.tinte===true}))};
+}
+const vatios=e=>e.a.device_class==='power'?+e.s*({W:1,kW:1000}[e.a.unit_of_measurement]??0):0;
+// El color que informa una luz. Los blancos se suavizan: el valor de Home Assistant se ve muy naranja en pantalla.
+function colorDe(e){
+ const c=e?.a.rgb_color;if(!Array.isArray(c)||c.length!==3||!c.every(v=>v>=0&&v<=255))return'';
+ return`rgb(${c.map(v=>Math.round(e.a.color_mode==='color_temp'?v*.65+89:v)).join()})`;
 }
 // Cómo está cada punto. tipo: luz (enciende su capa), temp, dato (un número), presencia o equipo. fila es su texto en la ficha de la pieza.
 function puntosDe(plano,estados,config){
@@ -205,14 +211,15 @@ function puntosDe(plano,estados,config){
  return plano.puntos.map(q=>{
   const todos=config.plano?.[q.id]??[],ids=todos.filter(i=>hay(estados.get(i))),id=ids[0],e=estados.get(id),clase=e?.a.device_class;
   const aviso=vigila.some(v=>(v.aviso.id?[v.aviso.id,...v.ids].some(x=>todos.includes(x))?[v.aviso.id]:[]:v.ids.filter(x=>todos.includes(x))).some(i=>cumple(v.aviso,estados.get(i),i,v.nombre)));
-  if(!e||!q.luz.length&&id!==todos[0])return{...q,tipo:''};
-  const on=ids.some(i=>{const x=estados.get(i);return dominio(i)==='climate'?x.s!=='off':x.a.device_class==='enum'?Object.hasOwn(MARCHA,x.s):encendido(x)||['playing','cleaning','returning'].includes(x.s)});
-  if(q.luz.length)return{...q,tipo:'luz',on};
+  const esLuz=q.luz.length&&(!q.pieza||dominio(todos[0]??'')==='light'); // un equipo con pieza y capa brilla y conserva su fila
+  if(!e||!esLuz&&id!==todos[0])return{...q,tipo:''};
+  const on=ids.some(i=>{const x=estados.get(i);return dominio(i)==='climate'?x.s!=='off':x.a.device_class==='enum'?Object.hasOwn(MARCHA,x.s):encendido(x)||['playing','cleaning','returning'].includes(x.s)||i===todos[0]&&vatios(x)>10}); // menos de 10 W es un equipo en espera
+  if(esLuz)return{...q,tipo:'luz',on,color:q.tinte?colorDe(ids.map(i=>estados.get(i)).find(encendido)):''};
   const mide=i=>['sensor','number'].includes(dominio(i))&&estados.get(i).a.unit_of_measurement&&Number.isFinite(+estados.get(i).s);
   const resto=ids.slice(1).filter(i=>mide(i)||on&&restante(i,estados.get(i))).map(i=>texto(i,estados.get(i))).join(' · '),icono=iconoDe(id,e,q.nombre);
   if(tipoDe(id,e)==='temp'||mide(id)&&/^°[CF]$/.test(e.a.unit_of_measurement)){const t=decimal(parseFloat(e.s),1)+'°';return{...q,tipo:'temp',texto:t,resto,aviso,icono,fila:`${q.nombre} ${t}`}}
-  if(mide(id))return{...q,tipo:'dato',aviso,icono,fila:[`${q.nombre} ${texto(id,e,q.nombre)}`,resto].filter(Boolean).join(' · ')};
-  if(!aviso&&['motion','occupancy','presence','moving'].includes(clase))return{...q,tipo:'presencia',on};
+  if(mide(id))return{...q,tipo:'dato',on,aviso,icono,fila:[`${q.nombre} ${texto(id,e,q.nombre)}`,resto].filter(Boolean).join(' · ')};
+  if(!aviso&&['motion','occupancy','presence','moving'].includes(clase))return{...q,tipo:'presencia',on,ocupada:['occupancy','presence'].includes(clase)?on:undefined}; // sin movimiento no quiere decir vacío
   const t=texto(id,e,q.nombre),alerta=aviso||on&&dominio(id)==='binary_sensor'&&[...APERTURAS,'smoke','gas','carbon_monoxide','moisture','problem'].includes(clase);
   return{...q,tipo:'equipo',on,aviso:alerta,icono,
    fila:alerta?`${q.nombre}: ${t.toLowerCase()}`:!on?resto&&`${q.nombre} ${resto}`:dominio(id)==='climate'?[t,resto].filter(Boolean).join(' · '):resto||t};
@@ -222,9 +229,9 @@ function puntosDe(plano,estados,config){
 function fichasDe(plano,puntos){
  const orden=q=>q.aviso?0:q.on?1:2;
  return plano.piezas.map(z=>{
-  const l=puntos.filter(q=>q.pieza===z.id),temp=l.find(q=>q.tipo==='temp');
-  return{...z,temp,filas:l.filter(q=>q.fila&&(q!==temp||q.aviso)).sort((a,b)=>orden(a)-orden(b)).slice(0,4)};
- }).filter(z=>z.temp||z.filas.length);
+  const l=puntos.filter(q=>q.pieza===z.id),temp=l.find(q=>q.tipo==='temp'),hay=l.filter(q=>q.ocupada!==undefined);
+  return{...z,temp,ocupada:hay.length?hay.some(q=>q.ocupada):undefined,filas:l.filter(q=>q.fila&&(q!==temp||q.aviso)).sort((a,b)=>orden(a)-orden(b)).slice(0,4)};
+ }).filter(z=>z.temp||z.filas.length||z.ocupada!==undefined);
 }
 
 // Qué se ve en "Afuera".

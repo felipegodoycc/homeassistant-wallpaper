@@ -39,7 +39,7 @@ final class SetupServer extends Thread implements Closeable {
     private volatile ServerSocket listener;
     private final ExecutorService workers = Executors.newFixedThreadPool(4);
     private static final String[] ATTRIBUTES = {"temperature", "current_temperature", "humidity",
-            "friendly_name", "device_class", "unit_of_measurement", "entity_id"};
+            "friendly_name", "device_class", "unit_of_measurement", "entity_id", "rgb_color", "color_mode"};
     private String path;
 
     SetupServer(InetAddress ip, SharedPreferences prefs, SetupActivity activity) {
