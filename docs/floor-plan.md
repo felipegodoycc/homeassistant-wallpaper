@@ -8,7 +8,7 @@ The app does not draw the plan. You load one JSON file from the phone page: choo
 
 ```json
 {
-  "ancho": 960,
+  "ancho": 1220,
   "alto": 1000,
   "dia": "data:image/webp;base64,...",
   "noche": "data:image/webp;base64,...",
@@ -25,10 +25,10 @@ The app does not draw the plan. You load one JSON file from the phone page: choo
 
 | Field | What it is |
 |---|---|
-| `ancho`, `alto` | Size of the images in pixels, from 100 to 4000. About 960 x 1000 fits best |
+| `ancho`, `alto` | Size of the images in pixels, from 100 to 4000. About 1220 x 1000 fits best |
 | `dia` | The home by day. WebP or PNG with a transparent background |
 | `noche` | The same view with the lights off. Optional: without it, the day image is used |
-| `piezas` | Up to 8 rooms, where the values are written. Without them you only see lights and dots. `x` and `y` are the top left corner of the room's text. Use the empty corners around the home, and leave about 250 pixels of width and 230 of height |
+| `piezas` | Up to 8 rooms, where the values are written. Without them you only see lights and dots. `x` and `y` are the top left corner of the room's text. Use the empty corners around the home, and leave about 300 pixels of width and 250 of height |
 | `puntos` | Up to 60 points. `x` and `y` are pixels from the top left corner |
 | `id` | Lowercase letters, numbers and hyphens, 40 at most. Your devices are saved under this name, so keep it if you change the plan |
 | `pieza` | The `id` of the room that shows this point's values |

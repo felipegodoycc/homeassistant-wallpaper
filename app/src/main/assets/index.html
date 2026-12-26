@@ -235,9 +235,10 @@ function pintarPlano(){
  const l=puntosDe(plano,estados,config),fichas=fichasDe(plano,l),pc=(v,t)=>v/t*100+'%',clase=q=>q.aviso?'aviso':q.on?'activo':'';
  for(const x of $('plano').querySelectorAll('.luz'))x.style.opacity=l.find(q=>q.id===x.dataset.p).on?1:0;
  $('puntos').innerHTML='<svg id="lineas" aria-hidden="true"></svg>'+l.filter(q=>q.tipo!=='luz'&&(q.on||q.aviso)).map(q=>`<i class="punto ${clase(q)}" style="left:${pc(q.x,plano.ancho)};top:${pc(q.y,plano.alto)}"></i>`).join('')
-  +fichas.map(z=>`<div class="ficha" style="left:${pc(z.x,plano.ancho)};top:${pc(z.y,plano.alto)};max-width:min(290px,${pc(plano.ancho-z.x,plano.ancho)})"><h3>${esc(z.nombre)}</h3>${z.temp?`<div class="grado"><b>${esc(z.temp.texto)}</b><span>${esc(z.temp.resto)}</span></div>`:''}${z.filas.map(q=>`<p class="${clase(q)}"><svg viewBox="0 0 24 24" aria-hidden="true">${I[q.icono]}</svg><span>${esc(q.fila)}</span></p>`).join('')}</div>`).join('');
+  +fichas.map(z=>`<div class="ficha" style="left:${pc(z.x,plano.ancho)};top:${pc(z.y,plano.alto)};max-width:min(340px,${pc(plano.ancho-z.x,plano.ancho)})"><h3>${esc(z.nombre)}</h3>${z.temp?`<div class="grado"><b>${esc(z.temp.texto)}</b><span>${esc(z.temp.resto)}</span></div>`:''}${z.filas.map(q=>`<p class="${clase(q)}"><svg viewBox="0 0 24 24" aria-hidden="true">${I[q.icono]}</svg><span>${esc(q.fila)}</span></p>`).join('')}</div>`).join('');
  // Una línea desde cada fila encendida o con aviso hasta su punto.
  const W=$('puntos').offsetWidth,H=$('puntos').offsetHeight,cajas=[...$('puntos').querySelectorAll('.ficha')];
+ for(const f of cajas)if(f.offsetTop+f.offsetHeight>H)f.style.top=Math.max(0,H-f.offsetHeight)+'px'; // una ficha larga sube
  $('lineas').innerHTML=fichas.flatMap((z,i)=>{
   const f=cajas[i],filas=[...f.querySelectorAll('p')];
   return z.filas.map((q,k)=>[q,filas[k]]).filter(([q])=>q.on||q.aviso).map(([q,n])=>{
