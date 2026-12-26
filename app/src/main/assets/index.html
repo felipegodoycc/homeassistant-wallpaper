@@ -196,8 +196,10 @@ function pintar(){
  if(girando)return; // girar() pinta al terminar de fundir
  formato(config);
  const m=modelo(estados,config,pronostico.daily,new Date(),pronostico.hourly,eventos),tema=config.tema,p=tema??config.plantilla??'normal',tope=plantillaDe(config),densa=p==='densa',ligera=p==='ligera';
- const vuelta=config.rotar===false?0:turno,ambientes=pagina(m.ambientes,tope.ambientes,vuelta),equipos=pagina(m.equipos,tope.equipos,vuelta),n=ambientes.length;
- giran=config.rotar===false?'':[m.ambientes.length>tope.ambientes&&(tema?'.amb':'.rooms'),tope.equipos&&m.equipos.length>tope.equipos&&'.acc:not(.warn)',m.clima?.dias.length&&m.clima.horas.length&&'.dias',unEvento(tema)&&m.agenda?.lista.length>1&&'.agenda'].filter(Boolean).join();
+ // En Mi casa la lista solo lleva lo que no está completo en el plano.
+ const enPlano=tema==='plano'&&plano?plano.puntos.flatMap(q=>config.plano?.[q.id]??[]):[],lista=m.equipos.filter((_,i)=>!config.equipos[i].ids.every(x=>enPlano.includes(x)));
+ const vuelta=config.rotar===false?0:turno,ambientes=pagina(m.ambientes,tope.ambientes,vuelta),equipos=pagina(lista,tope.equipos,vuelta),n=ambientes.length;
+ giran=config.rotar===false?'':[m.ambientes.length>tope.ambientes&&(tema?'.amb':'.rooms'),tope.equipos&&lista.length>tope.equipos&&'.acc:not(.warn)',m.clima?.dias.length&&m.clima.horas.length&&'.dias',unEvento(tema)&&m.agenda?.lista.length>1&&'.agenda'].filter(Boolean).join();
  casa=m.casa;agenda=m.agenda;vista={fuera:m.afuera&&{id:m.fuera,c:m.fueraC,temp:m.afuera[0],hum:m.afuera[1]},ambientes,equipos,consumo:m.consumo};
  $('tiles').style.gridTemplateRows=tema?'':(n?densa?'200px ':'316px ':'')+`repeat(${densa?Math.max(3,Math.ceil(equipos.length/3)):4},minmax(0,1fr))`;
  $('tiles').innerHTML=(tema?'':(n?'<div class="rooms">':'')+ambientes.map(r=>`<article class="t room"><h2>${esc(r.nombre)}</h2><b>${r.temp}°</b>${ligera?'':`<p>${r.hum&&tr('{0}% humedad',r.hum)}</p>`}</article>`).join('')
@@ -230,9 +232,18 @@ function ponerPlano(json){
 }
 function pintarPlano(){
  if(!plano){$('plano').innerHTML=`<p>${tr('Carga el plano de tu casa desde el teléfono.')}</p>`;return}
- const l=puntosDe(plano,estados,config);
+ const l=puntosDe(plano,estados,config),fichas=fichasDe(plano,l),pc=(v,t)=>v/t*100+'%',clase=q=>q.aviso?'aviso':q.on?'activo':'';
  for(const x of $('plano').querySelectorAll('.luz'))x.style.opacity=l.find(q=>q.id===x.dataset.p).on?1:0;
- $('puntos').innerHTML=l.filter(q=>q.tipo&&q.tipo!=='luz').map(q=>`<div class="${q.tipo}${q.tipo==='equipo'&&q.resto?' con':''}${q.aviso?' aviso':q.on?' on':''}" style="left:${q.x/plano.ancho*100}%;top:${q.y/plano.alto*100}%">${q.tipo==='equipo'?`<svg viewBox="0 0 24 24" aria-hidden="true">${I[q.icono]}</svg>${q.resto?`<b>${esc(q.resto)}</b>`:''}`:`<b>${esc(q.texto)}</b>${q.tipo==='temp'?`${q.resto?`<em>${esc(q.resto)}</em>`:''}<span>${esc(q.nombre)}</span>`:''}`}</div>`).join('');
+ $('puntos').innerHTML='<svg id="lineas" aria-hidden="true"></svg>'+l.filter(q=>q.tipo!=='luz'&&(q.on||q.aviso)).map(q=>`<i class="punto ${clase(q)}" style="left:${pc(q.x,plano.ancho)};top:${pc(q.y,plano.alto)}"></i>`).join('')
+  +fichas.map(z=>`<div class="ficha" style="left:${pc(z.x,plano.ancho)};top:${pc(z.y,plano.alto)};max-width:min(290px,${pc(plano.ancho-z.x,plano.ancho)})"><h3>${esc(z.nombre)}</h3>${z.temp?`<div class="grado"><b>${esc(z.temp.texto)}</b><span>${esc(z.temp.resto)}</span></div>`:''}${z.filas.map(q=>`<p class="${clase(q)}"><svg viewBox="0 0 24 24" aria-hidden="true">${I[q.icono]}</svg><span>${esc(q.fila)}</span></p>`).join('')}</div>`).join('');
+ // Una línea desde cada fila encendida o con aviso hasta su punto.
+ const W=$('puntos').offsetWidth,H=$('puntos').offsetHeight,cajas=[...$('puntos').querySelectorAll('.ficha')];
+ $('lineas').innerHTML=fichas.flatMap((z,i)=>{
+  const f=cajas[i],filas=[...f.querySelectorAll('p')];
+  return z.filas.map((q,k)=>[q,filas[k]]).filter(([q])=>q.on||q.aviso).map(([q,n])=>{
+   const X=q.x/plano.ancho*W,izq=X<f.offsetLeft+f.offsetWidth/2,borde=izq?f.offsetLeft-10:f.offsetLeft+f.offsetWidth+10,y=f.offsetTop+n.offsetTop+n.offsetHeight/2,x=izq?f.offsetLeft-4:f.offsetLeft+n.lastElementChild.offsetLeft+n.lastElementChild.offsetWidth+8;
+   return`<path class="${clase(q)}" d="M${x} ${y}H${borde}L${X} ${q.y/plano.alto*H}"/>`});
+ }).join('');
 }
 // Al perder la conexión se borran los datos: un estado viejo se leería como actual.
 function sinDatos(texto){aviso=texto;estados.clear();pronostico={};historial={};eventos=null;pintar()}

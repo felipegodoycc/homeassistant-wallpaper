@@ -195,22 +195,36 @@ const MAX_PUNTOS=60,CLAVE=/^[a-z0-9-]{1,40}$/;
 function limpiarPlano(p){
  const img=x=>typeof x==='string'&&/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/]+=*$/.test(x)?x:'',lado=x=>Number.isFinite(x)&&x>=100&&x<=4000,l=x=>Array.isArray(x)?x:[];
  if(!p||!lado(p.ancho)||!lado(p.alto)||!img(p.dia))return null;
- return{ancho:p.ancho,alto:p.alto,dia:img(p.dia),noche:img(p.noche)||img(p.dia),
-  puntos:l(p.puntos).filter(q=>q&&typeof q.id==='string'&&CLAVE.test(q.id)&&!(q.id in {})&&q.x>=0&&q.x<=p.ancho&&q.y>=0&&q.y<=p.alto).slice(0,MAX_PUNTOS).map(q=>({id:q.id,nombre:String(q.nombre??q.id).slice(0,60),x:+q.x,y:+q.y,luz:l(q.luz).map(img).filter(Boolean).slice(0,4)}))};
+ const sitio=q=>q&&typeof q.id==='string'&&CLAVE.test(q.id)&&!(q.id in {})&&q.x>=0&&q.x<=p.ancho&&q.y>=0&&q.y<=p.alto,base=q=>({id:q.id,nombre:String(q.nombre??q.id).slice(0,60),x:+q.x,y:+q.y});
+ return{ancho:p.ancho,alto:p.alto,dia:img(p.dia),noche:img(p.noche)||img(p.dia),piezas:l(p.piezas).filter(sitio).slice(0,8).map(base),
+  puntos:l(p.puntos).filter(sitio).slice(0,MAX_PUNTOS).map(q=>({...base(q),pieza:String(q.pieza??''),luz:l(q.luz).map(img).filter(Boolean).slice(0,4)}))};
 }
-// Cómo se ve cada punto. tipo: luz (enciende su capa), temp, dato (un número) o equipo. Los sensores que siguen al primero van en resto.
+// Cómo está cada punto. tipo: luz (enciende su capa), temp, dato (un número), presencia o equipo. fila es su texto en la ficha de la pieza.
 function puntosDe(plano,estados,config){
+ const vigila=config.equipos?.filter(v=>v.aviso)??[];
  return plano.puntos.map(q=>{
   const todos=config.plano?.[q.id]??[],ids=todos.filter(i=>hay(estados.get(i))),id=ids[0],e=estados.get(id),clase=e?.a.device_class;
+  const aviso=vigila.some(v=>(v.aviso.id?[v.aviso.id,...v.ids].some(x=>todos.includes(x))?[v.aviso.id]:[]:v.ids.filter(x=>todos.includes(x))).some(i=>cumple(v.aviso,estados.get(i),i,v.nombre)));
   if(!e||!q.luz.length&&id!==todos[0])return{...q,tipo:''};
   const on=ids.some(i=>{const x=estados.get(i);return dominio(i)==='climate'?x.s!=='off':x.a.device_class==='enum'?Object.hasOwn(MARCHA,x.s):encendido(x)||['playing','cleaning','returning'].includes(x.s)});
   if(q.luz.length)return{...q,tipo:'luz',on};
   const mide=i=>dominio(i)==='sensor'&&estados.get(i).a.unit_of_measurement&&Number.isFinite(+estados.get(i).s);
-  const resto=ids.slice(1).filter(i=>mide(i)||on&&restante(i,estados.get(i))).map(i=>texto(i,estados.get(i))).join(' · ');
-  if(tipoDe(id,e)==='temp'||mide(id)&&/^°[CF]$/.test(e.a.unit_of_measurement))return{...q,tipo:'temp',texto:decimal(parseFloat(e.s),1)+'°',resto};
-  if(mide(id))return{...q,tipo:'dato',texto:[texto(id,e,q.nombre),resto].filter(Boolean).join(' · ')};
-  return{...q,tipo:'equipo',on,resto,aviso:on&&dominio(id)==='binary_sensor'&&[...APERTURAS,'smoke','gas','carbon_monoxide','moisture','problem'].includes(clase),icono:iconoDe(id,e,q.nombre)};
+  const resto=ids.slice(1).filter(i=>mide(i)||on&&restante(i,estados.get(i))).map(i=>texto(i,estados.get(i))).join(' · '),icono=iconoDe(id,e,q.nombre);
+  if(tipoDe(id,e)==='temp'||mide(id)&&/^°[CF]$/.test(e.a.unit_of_measurement)){const t=decimal(parseFloat(e.s),1)+'°';return{...q,tipo:'temp',texto:t,resto,aviso,icono,fila:`${q.nombre} ${t}`}}
+  if(mide(id))return{...q,tipo:'dato',aviso,icono,fila:[`${q.nombre} ${texto(id,e,q.nombre)}`,resto].filter(Boolean).join(' · ')};
+  if(!aviso&&['motion','occupancy','presence','moving'].includes(clase))return{...q,tipo:'presencia',on};
+  const t=texto(id,e,q.nombre),alerta=aviso||on&&dominio(id)==='binary_sensor'&&[...APERTURAS,'smoke','gas','carbon_monoxide','moisture','problem'].includes(clase);
+  return{...q,tipo:'equipo',on,aviso:alerta,icono,
+   fila:alerta?`${q.nombre}: ${t.toLowerCase()}`:!on?resto&&`${q.nombre} ${resto}`:dominio(id)==='climate'?[t,resto].filter(Boolean).join(' · '):resto||t};
  });
+}
+// La ficha de cada pieza: su primera temperatura y hasta cuatro filas, primero los avisos y luego lo encendido.
+function fichasDe(plano,puntos){
+ const orden=q=>q.aviso?0:q.on?1:2;
+ return plano.piezas.map(z=>{
+  const l=puntos.filter(q=>q.pieza===z.id),temp=l.find(q=>q.tipo==='temp');
+  return{...z,temp,filas:l.filter(q=>q.fila&&(q!==temp||q.aviso)).sort((a,b)=>orden(a)-orden(b)).slice(0,4)};
+ }).filter(z=>z.temp||z.filas.length);
 }
 
 // Qué se ve en "Afuera".
@@ -343,4 +357,4 @@ function horaCielo(h,sol){
 }
 // oscuro: 0 de día, 1 en plena noche. La noche nunca brilla más que el día.
 const sombra=(oscuro,noche=NOCHE.normal,dia=DIA.normal)=>1-(dia+(Math.min(noche,dia)-dia)*oscuro)/100;
-if(typeof module!=='undefined')module.exports={limpiarPlano,puntosDe,dato,parientes,ESTADOS,CONDICIONES,serie,enWatts,MODOS,modoDe,modosCon,ponerModo,agendaDe,calendariosDe,restante,TEMAS,TIEMPO,plantillaDe,climaDe,pagina,MAX_EQUIPOS,PLANTILLAS,I,ICONOS,TIPOS,tipoDe,texto,iconoDe,limpiar,idsDe,proponer,aplicar,modelo,horaCielo,sombra};
+if(typeof module!=='undefined')module.exports={limpiarPlano,puntosDe,fichasDe,dato,parientes,ESTADOS,CONDICIONES,serie,enWatts,MODOS,modoDe,modosCon,ponerModo,agendaDe,calendariosDe,restante,TEMAS,TIEMPO,plantillaDe,climaDe,pagina,MAX_EQUIPOS,PLANTILLAS,I,ICONOS,TIPOS,tipoDe,texto,iconoDe,limpiar,idsDe,proponer,aplicar,modelo,horaCielo,sombra};

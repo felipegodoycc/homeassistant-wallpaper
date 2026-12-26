@@ -12,9 +12,13 @@ The app does not draw the plan. You load one JSON file from the phone page: choo
   "alto": 1000,
   "dia": "data:image/webp;base64,...",
   "noche": "data:image/webp;base64,...",
+  "piezas": [
+    { "id": "living", "nombre": "Living room", "x": 0, "y": 0 }
+  ],
   "puntos": [
     { "id": "living-light", "nombre": "Living room light", "x": 400, "y": 500, "luz": ["data:image/webp;base64,..."] },
-    { "id": "living", "nombre": "Living room", "x": 420, "y": 620 }
+    { "id": "living-temp", "nombre": "Living room", "pieza": "living", "x": 420, "y": 620 },
+    { "id": "washer", "nombre": "Washer", "pieza": "living", "x": 610, "y": 700 }
   ]
 }
 ```
@@ -24,24 +28,28 @@ The app does not draw the plan. You load one JSON file from the phone page: choo
 | `ancho`, `alto` | Size of the images in pixels, from 100 to 4000. About 960 x 1000 fits best |
 | `dia` | The home by day. WebP or PNG with a transparent background |
 | `noche` | The same view with the lights off. Optional: without it, the day image is used |
+| `piezas` | Up to 8 rooms, where the values are written. Without them you only see lights and dots. `x` and `y` are the top left corner of the room's text. Use the empty corners around the home, and leave about 250 pixels of width and 230 of height |
 | `puntos` | Up to 60 points. `x` and `y` are pixels from the top left corner |
 | `id` | Lowercase letters, numbers and hyphens, 40 at most. Your devices are saved under this name, so keep it if you change the plan |
+| `pieza` | The `id` of the room that shows this point's values |
 | `luz` | Only for lights, up to 4 images: what that light adds, on a black background. It is blended over the plan when the light is on |
 
 All images must be embedded and have the same size and view. The file can be up to 8 MB.
 
-## What each point shows
+## What you see
 
-The first device decides how the point looks:
+Lights with `luz` light up their room and have no text or line. You can add up to 10 devices to each of these points.
 
-| First device | What you see |
-|---|---|
-| A light, in a point with `luz` | The room lights up. You can add up to 10 |
-| A temperature sensor | The temperature and the name of the point |
-| Another sensor with a unit | Its value |
-| Anything else | An icon while it is on, a small dot while it is off. An open door or a leak is yellow |
+Everything else is written next to its room:
 
-Points without `luz` take up to 4 devices. The sensors after the first add their values: humidity under the temperature, or watts next to the washer's icon.
+- The first temperature sensor of the room is the large number. A second sensor in the same point, such as humidity, goes next to it.
+- Up to 4 lines follow: alerts first, then what is on, then other values such as a battery level.
+- A blue line joins each device that is on with its place on the plan. A yellow line does the same for open doors and windows, leaks and the alerts you set in **Devices**.
+- Motion and presence sensors only show a dot while they detect someone.
+
+Points without `luz` take up to 4 devices. The first one decides how the point looks and the sensors after it add their values, such as the time left next to the washer.
+
+Devices that are not on the plan appear below the clock while they are on or have an alert.
 
 ## How to make the images
 

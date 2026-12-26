@@ -6,10 +6,10 @@ const CASA={
  es:{amb:['Living','Dormitorio','Baño'],eq:['Aire acondicionado','Luces','Puerta principal','Refrigerador','Termotanque','Aspiradora','Comedero','Lavadora'],luz:'Cocina',ev:['Dentista','Reunión de equipo','Almuerzo familiar'],pot:['Potencia del aire','Potencia del termotanque'],cal:'Familia',mas:{amb:['Cocina','Escritorio','Pieza niños'],eq:['Garaje','Ventana','Televisor','Cerradura','Lavavajillas','Impresora','Router']}}};
 const ids=['climate.ac','light.kitchen','binary_sensor.door','binary_sensor.fridge','switch.heater','vacuum.robot','sensor.feeder','sensor.washer'],iconos=['','','','refri','termo','','mascota','lavadora'];
 // tema, qué se ve afuera, hora, puerta abierta y variante: un diseño de Cielo o el menú del control
-const TOMAS=[['cielo','clima',19,1],['orbita','clima',15],['pixel','clima',21,1],['tinta','agenda',9],['analogico','clima',10],['cordillera','clima',19],['constelacion','agenda',20],['acuario','clima',14,1],['neon','clima',20],['cuarzo','clima',11],['cuarzo','agenda',23],['plano','agenda',20],['cielo','clima',10,0,'ligera'],['cielo','clima',13,0,'densa'],['cielo','clima',16,0,'menu']];
+const TOMAS=[['cielo','clima',19,1],['orbita','clima',15],['pixel','clima',21,1],['tinta','agenda',9],['analogico','clima',10],['cordillera','clima',19],['constelacion','agenda',20],['acuario','clima',14,1],['neon','clima',20],['cuarzo','clima',11],['cuarzo','agenda',23],['plano','agenda',20,1],['cielo','clima',10,0,'ligera'],['cielo','clima',13,0,'densa'],['cielo','clima',16,0,'menu']];
 // Una casa inventada para Mi casa: cajas isométricas, de atrás hacia delante. Se ejecuta dentro de la página.
 function dibujarPlano(nombres){
- const K=58,X=x=>480+x*K,Y=y=>140+y*K,P=(x,y,z)=>[X((x-y)*.866),Y((x+y)*.5-z)],c=document.createElement('canvas');c.width=960;c.height=690;
+ const K=58,X=x=>480+x*K,Y=y=>190+y*K,P=(x,y,z)=>[X((x-y)*.866),Y((x+y)*.5-z)],c=document.createElement('canvas');c.width=960;c.height=760;
  const cajas=[],caja=(x,y,z,a,b,h,color,pieza)=>cajas.push({x,y,z,a,b,h,color,pieza}),M='#cfc8bb';
  // piezas: 0 dormitorio, 1 baño, 2 living, 3 cocina
  for(let i=0;i<9;i++){caja(i,-.15,0,1,.15,2.1,M,i<5?0:1);caja(-.15,i,0,.15,1,2.1,M,i<4?0:2);if(i!==3&&i!==6)caja(i,4,0,1,.12,.9,M,i<5?2:3);if(i<4)caja(5,i,0,.12,1,.9,M,1);else if(i>6)caja(5,i,0,.12,1,.9,M,3)}
@@ -17,13 +17,14 @@ function dibujarPlano(nombres){
  caja(5.4,.2,0,2.2,.9,.5,'#e9ecee',1);caja(8.1,.3,0,.7,.7,.9,'#d9dcdf',1);caja(8.1,.3,1.15,.7,.7,.8,'#f0f0ee',1);caja(8.1,2.4,0,.7,1,.75,'#c3ab8b',1);
  caja(.2,5,0,.35,2.8,.95,'#4f7a72',2);caja(.55,5,0,.9,2.8,.45,'#639086',2);caja(2.2,5.8,0,.9,1.2,.35,'#a98762',2);caja(4.55,5.6,0,.3,1.4,.4,'#6f5d49',2);caja(.3,8.2,0,.5,.5,.9,'#6f9a5b',2);
  caja(5.4,4.3,0,2.4,.7,.85,'#d8d2c6',3);caja(8.1,4.3,0,.75,.8,1.8,'#8d959e',3);caja(6.3,6.4,0,1.5,1.2,.75,'#b98f61',3);
- const capa=luz=>{const g=c.getContext('2d');g.clearRect(0,0,960,690);if(!Array.isArray(luz)){g.fillStyle='#000';g.fillRect(0,0,960,690)}
+ const capa=luz=>{const g=c.getContext('2d');g.clearRect(0,0,960,760);if(!Array.isArray(luz)){g.fillStyle='#000';g.fillRect(0,0,960,760)}
   const cara=(l,color,f,pieza)=>{const t=Array.isArray(luz)?luz:pieza===luz?[1,.8,.55]:[0,0,0],n=parseInt(color.slice(1),16);g.fillStyle=g.strokeStyle=`rgb(${[n>>16,n>>8&255,n&255].map((v,i)=>v*f*t[i])})`;g.beginPath();l.forEach(p=>g.lineTo(...P(...p)));g.closePath();g.fill();g.stroke()};
   [[0,0,5,4,'#b08e67'],[5,0,4,4,'#a9b7bd'],[0,4,5,5,'#b99a74'],[5,4,4,5,'#b7b0a4']].forEach(([x,y,a,b,color],i)=>cara([[x,y,0],[x+a,y,0],[x+a,y+b,0],[x,y+b,0]],color,.8,i));
   for(const{x,y,z,a,b,h,color,pieza}of[...cajas].sort((p,q)=>p.x+p.a/2+p.y+p.b/2+p.z*.1-q.x-q.a/2-q.y-q.b/2-q.z*.1)){const t=z+h;cara([[x,y+b,z],[x+a,y+b,z],[x+a,y+b,t],[x,y+b,t]],color,.62,pieza);cara([[x+a,y,z],[x+a,y+b,z],[x+a,y+b,t],[x+a,y,t]],color,.78,pieza);cara([[x,y,t],[x+a,y,t],[x+a,y+b,t],[x,y+b,t]],color,1,pieza)}
   return c.toDataURL('image/webp',.9)};
- const q=(id,nombre,x,y,z,luz)=>{const[a,b]=P(x,y,z);return{id,nombre,x:a,y:b,luz}};
- return JSON.stringify({ancho:960,alto:690,dia:capa([.85,.87,.92]),noche:capa([.13,.16,.27]),puntos:[q('luz-living','',2,6,2,[capa(2)]),q('luz-dormitorio','',2,2,2,[capa(0)]),q('luz-cocina','',7,6,2,[capa(3)]),q('living',nombres[0],3.4,7.6,0),q('dormitorio',nombres[1],2.3,2,.6),q('bano',nombres[2],6.7,2.4,0),q('ac','',.1,6.2,2.2),q('puerta','',8.9,7.4,.6),q('termo','',8.45,.65,2)]});
+ const q=(id,nombre,pieza,x,y,z,luz)=>{const[a,b]=P(x,y,z);return{id,nombre,pieza,x:a,y:b,luz}},f=(id,i,x,y)=>({id,nombre:nombres[i],x,y});
+ return JSON.stringify({ancho:960,alto:760,dia:capa([.85,.87,.92]),noche:capa([.13,.16,.27]),piezas:[f('living',0,0,20),f('dormitorio',1,745,20),f('bano',2,725,560),f('cocina',3,0,600)],
+  puntos:[q('luz-living','','',2,6,2,[capa(2)]),q('luz-dormitorio','','',2,2,2,[capa(0)]),q('luz-cocina','','',7,6,2,[capa(3)]),q('t-living',nombres[0],'living',3.4,7.6,0),q('t-dormitorio',nombres[1],'dormitorio',2.3,2,.6),q('t-bano',nombres[2],'bano',6.7,2.4,0),q('ac',nombres[4],'living',0,6.2,1.7),q('puerta',nombres[6],'cocina',8.9,7.4,.6),q('refri',nombres[7],'cocina',8.45,4.7,1.8),q('termo',nombres[8],'bano',8.45,.65,2),q('lavadora',nombres[11],'bano',8.8,.65,.5)]});
 }
 // Se ejecuta dentro de la página.
 function preparar([L,tema,modo,abierta,ids,iconos,idioma,variante]){
@@ -45,7 +46,7 @@ function preparar([L,tema,modo,abierta,ids,iconos,idioma,variante]){
  historial={'weather.home':H(onda(20.5,6.5,10)).map(p=>({lu:p.lu,s:'sunny',a:{temperature:p.x}})),'sensor.t0':n(H(onda(22.8,1.6,12))),'sensor.t1':n(H(onda(24,1.4,14))),'sensor.t2':n(H(h=>23.2+2.4*Math.exp(-((h-7.5)**2)/.8)+1.6*Math.exp(-((h-21)**2)/.8)+.2*Math.sin(h))),'sensor.p0':n(H(h=>h>13&&h<23?560+90*Math.sin(h*3):4)),'sensor.p1':n(H(h=>h>6&&h<7.5||h>20&&h<21?1500:0))};
  pronostico.daily=['sunny','partlycloudy','rainy','cloudy','sunny','sunny'].map((condition,i)=>({datetime:D(22+i,12),condition,temperature:[29,27,21,23,28,30][i],templow:[15,14,12,12,14,16][i]}));
  pronostico.hourly=Array.from({length:30},(_,i)=>({datetime:new Date(ahora+i*36e5).toISOString(),condition:'sunny',temperature:Math.round(onda(20.5,6.5,10)((hora+i)%24))}));
- if(tema==='plano'){pon('light.desk','on',{});config.plano={'luz-living':['light.desk'],'luz-cocina':['light.kitchen'],living:['sensor.t0','sensor.h0'],dormitorio:['sensor.t1','sensor.h1'],bano:['sensor.t2','sensor.h2'],ac:['climate.ac','sensor.p0'],puerta:['binary_sensor.door'],termo:['switch.heater']};ponerPlano(dibujarPlano(L.amb))}
+ if(tema==='plano'){pon('light.desk','on',{});config.plano={'luz-living':['light.desk'],'luz-cocina':['light.kitchen'],'t-living':['sensor.t0','sensor.h0'],'t-dormitorio':['sensor.t1','sensor.h1'],'t-bano':['sensor.t2','sensor.h2'],ac:['climate.ac','sensor.p0'],puerta:['binary_sensor.door'],refri:['binary_sensor.fridge','sensor.t3'],termo:['switch.heater'],lavadora:['sensor.washer','sensor.washer_left']};pon('sensor.t3','4',{unit_of_measurement:'°C'});pintar();ponerPlano(dibujarPlano([...L.amb,L.mas.amb[0],...L.eq]))}
  verNoche=0;pintar();draw();if(variante==='menu')menu(true);
 }
 (async()=>{
