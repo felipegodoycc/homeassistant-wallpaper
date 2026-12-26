@@ -2,6 +2,8 @@
 
 The **My home** theme (`plano`) shows a picture of your home. Rooms light up with your lights, and sensors show their values where they are.
 
+**To make yours, start with [my-home.md](my-home.md).** This page describes the finished file.
+
 The app does not draw the plan. You load one JSON file from the phone page: choose the theme, tap **Floor plan file**, then choose the devices of each point and save. The file stays on the TV only.
 
 ## The file
@@ -56,10 +58,10 @@ Points without `luz` take up to 4 devices. In every point that shows values, the
 
 Devices that are not on the plan appear below the clock while they are on or have an alert.
 
-## How to make the images
+## How to make it
 
-Any tool that gives you the same view several times works: a 3D model, a floor plan app or a drawing. Export it once by day, once dark, and once for each light or glow with everything else black.
+`design/plano.html` makes this file from measurements or a scan: follow [my-home.md](my-home.md).
 
-A LiDAR scan from a phone, exported as GLB, is a good start. Scans have holes and clutter, so expect to redraw some furniture. `design/capturas.js` draws a small invented home in this format, which you can use as an example.
+Any other tool that gives you the same view several times also works: a 3D model, a floor plan app or a drawing. Export it once by day, once dark, and once for each light or glow with everything else black.
 
 The file shows the inside of your home. Do not publish it or attach it to an issue.

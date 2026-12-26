@@ -85,7 +85,7 @@ function pintar(){
 // El plano se carga como archivo; cada punto se une aquí con sus dispositivos.
 function miCasa(){
  if(plano){cfg.plano??={};for(const q of plano.puntos)cfg.plano[q.id]??=[]}
- return`<div class="caja"><label>${tr(plano?'Cambiar el plano':'Archivo del plano')}<input type="file" id="archivo" accept=".json,application/json"></label><p>${tr('Queda guardado solo en la tele.')}</p></div>`
+ return`<div class="caja"><label>${tr(plano?'Cambiar el plano':'Archivo del plano')}<input type="file" id="archivo" accept=".json,application/json"></label><p>${tr('Queda guardado solo en la tele.')} <a href="https://github.com/felipegodoycc/homeassistant-wallpaper/blob/main/docs/my-home${idioma==='es'?'.es':''}.md" target="_blank" rel="noreferrer">${tr('Cómo hacer el plano de tu casa')}</a></p></div>`
   +(plano?caja('plano',tr('Puntos del plano'),tr('{0} de {1} con dispositivo',plano.puntos.filter(q=>cfg.plano[q.id].length).length,plano.puntos.length),plano.puntos.map(q=>`<label>${esc(q.nombre)}</label>`+[...cfg.plano[q.id],''].slice(0,q.luz.length?10:4).map((id,j)=>`<button type="button" class="elige" data-elige="plano.${q.id}.${j}" aria-label="${esc(q.nombre)}: ${esc(id?nombre(id):tr('ninguno'))}">${id?esc(nombre(id)):tr(j?'Agregar otro':'Elegir')}</button>`).join('')).join('')):'');
 }
 async function cargarPlano(archivo){

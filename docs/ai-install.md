@@ -32,6 +32,7 @@ If the assistant also configures the app for you, it will see the names and stat
 | Install it | Step 1 |
 | Continue an installation that was interrupted | Check what is done (APK built, `adb devices`, app installed, screensaver active) and continue from there |
 | Choose what the TV shows | Step 6. Theme, layout, brightness and language can also be changed on the TV: press OK on the remote while the wallpaper is showing, or choose **Adjust with the remote** in the app |
+| Show their own home on the TV, from a scan, a floor plan or measurements | [my-home.md](my-home.md#for-the-assistant), once the app is installed |
 | Fix the connection | The table in step 5 |
 | Update it | Update the repository, then steps 2 and 3. The configuration is kept if the APK is signed with the same key |
 | Uninstall it | [Go back](#go-back) |
@@ -125,6 +126,7 @@ If the person prefers that you do it, ask for the address the QR code opens (`ht
 | `GET {address}/datos` | Current configuration (`config`) and entities (`entidades`). It does not include the token |
 | `POST {address}/vista` | Shows a configuration on the TV **without saving it** |
 | `POST {address}/config` | Saves it |
+| `GET` or `POST {address}/plano` | Reads or replaces the floor plan of My home. It is saved at once, without a preview. 8 MB at most |
 
 Do not use `POST {address}/conectar`: it receives the token.
 
@@ -170,7 +172,7 @@ Keys and values are in Spanish. Everything is optional.
 | `doce` | `true` for the 12-hour clock |
 | `tema` | `orbita`, `pixel`, `tinta`, `analogico`, `cordillera`, `constelacion`, `acuario`, `neon`, `cuarzo`. Without it, Sky |
 | `plantilla` | Sky's layout: `ligera` (large clock, 3 rooms, no device list), `normal` (3 rooms, 8 devices) or `densa` (6 rooms, 15 devices). Ignored by the other themes |
-| `plano` | Only for the My home theme (`plano`): which devices each point of the floor plan shows, such as `{"living":["sensor.temperature","sensor.humidity"]}`. The plan itself is a separate file: see [floor-plan.md](floor-plan.md) |
+| `plano` | Only for the My home theme (`plano`): which devices each point of the floor plan shows, such as `{"living":["sensor.temperature","sensor.humidity"]}`. The plan itself is a separate file: to make it, see [my-home.md](my-home.md) |
 | `rotar` | `false` to stop taking turns with what does not fit |
 | `dia` | Day brightness, from 30 to 100. Without it, 80 |
 | `noche` | Night brightness, from 15 to 60. Without it, 38. It is never higher than `dia` |

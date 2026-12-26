@@ -21,7 +21,7 @@ Un salvapantallas para Google TV que muestra tu casa desde Home Assistant. Es de
 | ![Cordillera](docs/img/es/cordillera.jpg) **Cordillera**: cada cerro son las últimas 24 horas de un ambiente | ![Constelación](docs/img/es/constelacion.jpg) **Constelación**: lo encendido brilla |
 | ![Acuario](docs/img/es/acuario.jpg) **Acuario**: cada dispositivo es un animal | ![Neón](docs/img/es/neon.jpg) **Neón**: letreros que se prenden con tus dispositivos |
 | ![Cuarzo](docs/img/es/cuarzo.jpg) **Cuarzo**: un reloj digital de los 80 | ![Cuarzo de noche](docs/img/es/cuarzo-noche.jpg) **Cuarzo** de noche |
-| ![Mi casa](docs/img/es/plano.jpg) **Mi casa**: el plano de tu casa, que se ilumina con tus luces ([cómo hacerlo, en inglés](docs/floor-plan.md)) | |
+| ![Mi casa](docs/img/es/plano.jpg) **Mi casa**: el plano de tu casa, que se ilumina con tus luces ([cómo hacer el tuyo](#tu-propia-casa)) | |
 
 ### Diseños de Cielo
 
@@ -33,6 +33,19 @@ La primera imagen es **Cielo** con el diseño Normal. Solo Cielo permite elegir 
 | La hora en grande, 3 ambientes y avisos. No muestra los dispositivos, pero sus avisos sí aparecen | 3 ambientes y 8 dispositivos | 6 ambientes y 15 dispositivos |
 
 Con cualquier tema puedes elegir hasta 6 ambientes y 24 dispositivos. Lo que no cabe se alterna cada 30 segundos, y lo que tiene un aviso queda siempre a la vista.
+
+### Tu propia casa
+
+**Mi casa** necesita un plano de tu casa, que se hace una vez en un computador:
+
+1. Abre `design/plano.html` en el navegador. Describe tus piezas, luces y equipos en metros, o dibújalos sobre un escaneo 3D (GLB).
+2. Guarda el archivo para la tele.
+3. Cárgalo desde la página del teléfono y elige los dispositivos de cada punto.
+
+No necesitas saber diseño 3D, y no se sube nada. La [guía paso a paso](docs/my-home.es.md) explica cómo hacerlo a mano o con un asistente de IA.
+
+| ![Una casa inventada vista desde arriba, con una cuadrícula en metros](docs/img/my-home-above.jpg) | ![La misma casa de noche con sus luces encendidas](docs/img/my-home-night.jpg) |
+|---|---|
 
 Todas las imágenes muestran una casa inventada.
 
@@ -54,7 +67,7 @@ claude   # o: codex
 
 Si pregunta si confías en la carpeta, acepta: si no, no lee las instrucciones. Luego escribe: **«Ayúdame a instalar esto en mi tele»**. Revisa qué le falta a tu computador, ejecuta los comandos con tu permiso y te dice qué hacer en la tele y en el teléfono. El token de Home Assistant lo escribes en el teléfono, nunca en el chat.
 
-También sirve después: **«Ayúdame a elegir qué muestra la tele»**, **«La tele no se conecta»** o **«Desinstálalo»**. Lo que hace está escrito en [docs/ai-install.md](docs/ai-install.md) (en inglés).
+También sirve después: **«Ayúdame a hacer el plano de mi casa»**, **«Ayúdame a elegir qué muestra la tele»**, **«La tele no se conecta»** o **«Desinstálalo»**. Lo que hace está escrito en [docs/ai-install.md](docs/ai-install.md) y [docs/my-home.md](docs/my-home.md#for-the-assistant) (en inglés).
 
 ### A mano
 
@@ -157,6 +170,7 @@ El clima usa la ubicación de la entidad de Home Assistant. Para otra ciudad, ag
 
 **Sin probar:**
 
+- La herramienta del plano con otras casas que no sean la de ejemplo y un escaneo real, o con escaneos de muchas apps.
 - Cualquier otro equipo: otros Google TV y Android TV, Fire TV, tablets.
 - Android 11 a 13. La app los admite, pero nadie la ha usado ahí.
 - Muchas horas o días seguidos, y su efecto a largo plazo en pantallas OLED. La app reduce el contenido estático; no puede prometer que no habrá marcas.

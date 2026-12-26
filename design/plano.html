@@ -1,0 +1,214 @@
+<!doctype html>
+<!-- Convierte las medidas de una casa, y un escaneo si hay, en el archivo del tema Mi casa. Guía: docs/my-home.md -->
+<meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>HA Wallpaper: My home</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<style>
+*{box-sizing:border-box}body{margin:0;height:100vh;display:grid;grid-template-columns:minmax(340px,30vw) 1fr;background:#0c0e13;color:#d5dbe9;font:15px/1.45 system-ui,sans-serif}
+#lado{display:flex;flex-direction:column;gap:12px;padding:16px;min-height:0;border-right:1px solid #262b36}h1{margin:0;font-size:19px}p{margin:0;color:#aab3c8}a{color:#7fdcff}
+textarea{flex:1;min-height:200px;resize:none;background:#12151c;color:#d5dbe9;border:1px solid #333a48;border-radius:6px;padding:10px;font:13px/1.45 ui-monospace,monospace;tab-size:2}
+.fila{display:flex;flex-wrap:wrap;gap:8px}button,.archivo{background:#1d222d;color:#d5dbe9;border:1px solid #3a4252;border-radius:6px;padding:8px 12px;font:inherit;cursor:pointer}button[aria-pressed=true],#guardar{background:#7fdcff;border-color:#7fdcff;color:#06222c}button:disabled{opacity:.45;cursor:default}
+.archivo input{position:absolute;opacity:0;width:1px;height:1px}:is(button,textarea,a):focus-visible,.archivo:focus-within{outline:2px solid #fff;outline-offset:2px}
+#avisos{max-height:22vh;overflow:auto;margin:0;padding:0;list-style:none}#avisos li{color:#ffd166}#avisos .bien{color:#8fe0a4}
+#derecha{display:flex;flex-direction:column;gap:12px;padding:16px;min-width:0;min-height:0}#lienzo{flex:1;min-height:0;width:100%;object-fit:contain;background:#000;border-radius:6px;cursor:crosshair}#punto{min-height:1.5em}
+</style>
+<section id="lado"><h1></h1><p id="intro"></p>
+<div class="fila"><label class="archivo"><span id="tCasa"></span><input type="file" id="casa" accept=".json,application/json"></label><label class="archivo"><span id="tEscaneo"></span><input type="file" id="escaneo" accept=".glb"></label><button id="bajar"></button></div>
+<textarea id="texto" spellcheck="false"></textarea><ul id="avisos" aria-live="polite"></ul><button id="guardar" disabled></button></section>
+<section id="derecha"><div class="fila" id="vistas"></div><canvas id="lienzo" width="1220" height="1000"></canvas><p id="punto"></p><div class="fila" id="encender"></div></section>
+<script type="module">
+import * as T from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+const $=id=>document.getElementById(id),es=navigator.language.startsWith('es'),t=(en,cast)=>es?cast:en;
+document.documentElement.lang=es?'es':'en';
+const ANCHO=1220,ALTO=1000,FICHA=[300,250],MAX_RECT=32,MAX_QUITAR=60,COLOR=/^#[0-9a-f]{6}$/i;
+$('lado').querySelector('h1').textContent=t('Floor plan for My home','Plano para Mi casa');
+$('intro').textContent=t('Describe your home in meters, look at the result and save the file for the TV. Nothing is uploaded: everything stays in this browser.','Describe tu casa en metros, mira el resultado y guarda el archivo para la tele. No se sube nada: todo queda en este navegador.');
+$('tCasa').textContent=t('Open description','Abrir descripción');$('tEscaneo').textContent=t('Add a scan (.glb)','Agregar un escaneo (.glb)');$('bajar').textContent=t('Save description','Guardar descripción');$('guardar').textContent=t('Save the file for the TV','Guardar el archivo para la tele');
+
+// ---- Revisión: mensajes que dicen qué corregir.
+const num=(l,n)=>Array.isArray(l)&&l.length===n&&l.every(Number.isFinite),lista=x=>Array.isArray(x)?x:[],rects=z=>Array.isArray(z.en?.[0])?z.en:[z.en];
+function revisar(c){
+ const e=[],di=(donde,en,cast)=>e.push(`${donde}: ${t(en,cast)}`);
+ if(!c||typeof c!=='object'||Array.isArray(c))return[t('The description must be a JSON object.','La descripción debe ser un objeto JSON.')];
+ for(const k of['piezas','muros','muebles','luces','equipos'])if(c[k]!==undefined&&(!Array.isArray(c[k])||c[k].some(x=>!x||typeof x!=='object')))return[`${k}: ${t('must be a list of objects.','debe ser una lista de objetos.')}`];
+ const piezas=lista(c.piezas),puntos=[...lista(c.luces),...lista(c.equipos)],muebles=lista(c.muebles),nombres=new Set(piezas.map(p=>p.id));
+ if(!piezas.length||piezas.length>8)di('piezas','write 1 to 8 rooms.','escribe de 1 a 8 piezas.');
+ if(puntos.length>60)di('luces, equipos','60 points at most.','60 puntos como máximo.');
+ for(const l of[piezas,puntos]){const vistos=new Set();for(const q of l){if(typeof q.id!=='string'||q.id in {}||!/^[a-z0-9-]{1,40}$/.test(q.id))di(`id "${q.id}"`,'use lowercase letters, numbers and hyphens in quotes, 40 at most.','usa minúsculas sin tilde, números y guiones entre comillas, 40 como máximo.');if(vistos.has(q.id))di(`id "${q.id}"`,'is repeated.','está repetido.');vistos.add(q.id)}}
+ for(const p of piezas){if(!rects(p).every(r=>num(r,4)&&r[2]>0&&r[3]>0))di(p.id,'"en" must be [x, y, width, depth].','"en" debe ser [x, y, ancho, fondo].');if(p.ficha&&!(num(p.ficha,2)&&p.ficha.every((v,i)=>v>=0&&v<=[ANCHO,ALTO][i])))di(p.id,`"ficha" must be [x, y] inside ${ANCHO} x ${ALTO}.`,`"ficha" debe ser [x, y] dentro de ${ANCHO} x ${ALTO}.`)}
+ if(piezas.flatMap(rects).length>MAX_RECT)di('piezas',`${MAX_RECT} rectangles at most.`,`${MAX_RECT} rectángulos como máximo.`);
+ lista(c.muros).forEach((m,i)=>{if(!num(m.de,2)||!num(m.a,2))di(`muros[${i}]`,'"de" and "a" must be [x, y].','"de" y "a" deben ser [x, y].')});
+ muebles.forEach((m,i)=>{if(!num(m.en,4)||!(m.en[2]>0&&m.en[3]>0&&m.alto>0))di(`muebles[${i}]`,'needs "en": [x, y, width, depth] and "alto".','necesita "en": [x, y, ancho, fondo] y "alto".')});
+ for(const q of puntos){
+  if(!num(q.en,3))di(q.id,'"en" must be [x, y, height].','"en" debe ser [x, y, altura].');
+  if(q.hasta&&!num(q.hasta,3))di(q.id,'"hasta" must be [x, y, height].','"hasta" debe ser [x, y, altura].');
+  for(const z of[q.pieza].flat())if(!nombres.has(z))di(q.id,`there is no room "${z}".`,`no existe la pieza "${z}".`);
+  if(q.mueble&&!muebles.some(m=>m.id===q.mueble))di(q.id,`there is no furniture "${q.mueble}".`,`no existe el mueble "${q.mueble}".`);
+ }
+ for(const q of lista(c.equipos))if(Array.isArray(q.pieza))di(q.id,'"pieza" must be one room.','"pieza" debe ser una sola pieza.');
+ for(const x of[...piezas.map(p=>[p.id,p.piso]),...lista(c.muros).map((m,i)=>[`muros[${i}]`,m.color]),...muebles.map((m,i)=>[`muebles[${i}]`,m.color]),...puntos.flatMap(q=>[[q.id,q.color],[q.id,q.brillo]])])if(x[1]!==undefined&&!COLOR.test(x[1]))di(x[0],'colors look like "#ffbe73".','los colores se escriben "#ffbe73".');
+ const quitar=lista(c.escaneo?.quitar);if(quitar.length>MAX_QUITAR||!quitar.every(q=>num(q?.en,4)&&(q.z===undefined||num(q.z,2))))di('escaneo.quitar',`up to ${MAX_QUITAR} areas like {"en": [x, y, width, depth], "z": [from, to]}.`,`hasta ${MAX_QUITAR} zonas como {"en": [x, y, ancho, fondo], "z": [desde, hasta]}.`);
+ return e;
+}
+
+// ---- Luz. x e y son las del plano visto desde arriba; en three.js la altura es Y y el fondo es Z.
+const llena=(n,f)=>Array.from({length:n},f);
+const U={base:{value:new T.Vector3()},rect:{value:llena(MAX_RECT,()=>new T.Vector4())},deRect:{value:new Float32Array(MAX_RECT)},nRect:{value:0},ventana:{value:new Float32Array(8)},enPieza:{value:new Float32Array(8)},la:{value:new T.Vector3()},lb:{value:new T.Vector3()},lcol:{value:new T.Color()},fuerza:{value:0},alcance:{value:2},corte:{value:1.4},qa:{value:llena(MAX_QUITAR,()=>new T.Vector3())},qb:{value:llena(MAX_QUITAR,()=>new T.Vector3())},nQuitar:{value:0},recorta:{value:0}};
+const VERTICE='varying vec3 w,n;varying vec2 u;void main(){u=uv;n=mat3(modelMatrix)*normal;w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}';
+const LUZ=`uniform vec3 base,la,lb,lcol;uniform vec4 rect[${MAX_RECT}];uniform float deRect[${MAX_RECT}],ventana[8],enPieza[8],fuerza,alcance;uniform int nRect;varying vec3 w,n;varying vec2 u;
+int pieza(vec3 p){for(int i=0;i<nRect;i++){vec4 r=rect[i];if(p.x>=r.x&&p.x<=r.z&&p.z>=r.y&&p.z<=r.w)return int(deRect[i]);}return -1;}
+vec3 ilum(vec3 N,float plano){
+ int p=pieza(w+N*.12);vec3 l=base;if(p<0)return l;
+ if(ventana[p]<.5)l=min(l,vec3(.06,.07,.1)); // sin ventana siempre está oscura
+ if(fuerza>0.&&enPieza[p]>.5){
+  vec3 d=lb-la,q=la+d*clamp(dot(w-la,d)/max(dot(d,d),1e-6),0.,1.),h=q-w;float r=length(h),lejos=length(h.xz)/alcance;
+  float cara=mix(.35+.65*max(dot(N,h/max(r,.001)),0.),.8,plano),arriba=1.-.8*smoothstep(0.,.15,w.y-q.y);
+  l+=lcol*fuerza*1.2*cara*arriba*exp(-lejos*lejos)/(1.+.1*r*r);
+ }
+ return l;
+}`;
+const FIN='\n#include <colorspace_fragment>\n}';
+const pintura=(color,propio={value:new T.Color(0)})=>new T.ShaderMaterial({uniforms:{...U,col:{value:new T.Color(color)},propio},vertexShader:VERTICE,side:T.DoubleSide,fragmentShader:`uniform vec3 col,propio;${LUZ}void main(){vec3 N=normalize(n);float s=.66+.34*max(dot(N,normalize(vec3(.35,.85,.55))),0.);gl_FragColor=vec4(col*s*ilum(N,0.)+propio*s,1.);${FIN}`});
+const piel=m=>new T.ShaderMaterial({uniforms:{...U,map:{value:m.map},hay:{value:m.map?1:0},col:{value:m.color??new T.Color(1,1,1)}},vertexShader:VERTICE,side:T.DoubleSide,fragmentShader:`uniform sampler2D map;uniform vec3 col;uniform float hay,corte,recorta;uniform vec3 qa[${MAX_QUITAR}],qb[${MAX_QUITAR}];uniform int nQuitar;${LUZ}
+void main(){if(w.y>corte)discard;if(recorta>.5){bool d=false;for(int i=0;i<nRect;i++){vec4 r=rect[i];if(w.x>r.x-.2&&w.x<r.z+.2&&w.z>r.y-.2&&w.z<r.w+.2)d=true;}if(!d)discard;} // lo que quedó fuera de las piezas
+for(int i=0;i<nQuitar;i++)if(all(greaterThan(w,qa[i]))&&all(lessThan(w,qb[i])))discard;
+vec3 c=col;if(hay>.5)c*=texture2D(map,u).rgb;gl_FragColor=vec4(c*ilum(vec3(0.),1.),1.);${FIN}`});
+
+// ---- Modelo
+const R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(2);R.setSize(ANCHO,ALTO);
+let casa=null,escaneo=null,escena=null,brillos=Object.create(null),camara=null,arriba=null,marco=null,cache=Object.create(null),vista='final',noche=false;const prendidos=new Set();
+const v3=([x,y,z])=>new T.Vector3(x,z,y);
+function armar(){
+ escena?.traverse(o=>{if(o.isMesh&&!o.userData.escaneo){o.geometry.dispose();o.material.dispose()}});
+ escena=new T.Scene();brillos=Object.create(null);cache=Object.create(null);
+ const pon=(G,x,y,z,color,propio)=>{const k=new T.Mesh(G,pintura(color,propio));k.position.set(x,y,z);escena.add(k);return k};
+ const corte=U.corte.value=casa.corte??1.4,todos=casa.piezas.flatMap((p,i)=>rects(p).map(r=>[r,i]));
+ U.nRect.value=todos.length;todos.forEach(([[x,y,a,f],i],k)=>{U.rect.value[k].set(x,y,x+a,y+f);U.deRect.value[k]=i});
+ casa.piezas.forEach((p,i)=>U.ventana.value[i]=p.ventana===false?0:1);
+ for(const[[x,y,a,f],i]of todos)pon(new T.BoxGeometry(a,.12,f),x+a/2,escaneo?-.1:-.06,y+f/2,casa.piezas[i].piso??'#b7a58c'); // bajo un escaneo tapa sus agujeros
+ for(const m of lista(casa.muros)){const[x,y]=m.de,[X,Y]=m.a,h=Math.min(m.alto??corte,corte),l=Math.hypot(X-x,Y-y),g=m.grueso??.1,k=pon(new T.BoxGeometry(l+g,h+.12,g),(x+X)/2,h/2-.06,(y+Y)/2,m.color??'#c9c5bd');k.rotation.y=-Math.atan2(Y-y,X-x)}
+ const muebles=Object.create(null);
+ for(const m of lista(casa.muebles)){const[x,y,a,f]=m.en,h=m.alto,d=m.desde??0,r=Math.min(m.redondo??0,a/2,f/2,h/2)*.99,propio={value:new T.Color(0)};
+  const G=m.forma==='cilindro'?new T.CylinderGeometry(.5,.5,h,40).scale(a,1,f):r>0?new RoundedBoxGeometry(a,h,f,5,r):new T.BoxGeometry(a,h,f);
+  const k=pon(G,x+a/2,d+h/2,y+f/2,m.color??'#b9a78e',propio);if(m.id)muebles[m.id]={propio,k}}
+ for(const q of lista(casa.equipos)){ // lo que brilla cuando funciona; solo se ve en su capa
+  if(!q.brillo&&!q.silueta)continue;
+  const c=q.brillo??'#9fe6ff',b=brillos[q.id]={color:new T.Color(c),piezas:[],mueble:muebles[q.mueble]},luce=(G,x,y,z)=>{const k=new T.Mesh(G,new T.MeshBasicMaterial({color:c,side:T.DoubleSide}));k.position.set(x,y,z);k.visible=false;escena.add(k);b.piezas.push(k)},p=v3(q.en);
+  if(q.silueta){luce(new T.CapsuleGeometry(.15,.62,8,24),p.x,p.y+.62,p.z);luce(new T.SphereGeometry(.135,24,16),p.x,p.y+1.27,p.z);luce(new T.RingGeometry(.27,.31,48).rotateX(-Math.PI/2),p.x,p.y+.02,p.z)}
+  else if(!b.mueble)luce(new T.SphereGeometry(.09,24,16),p.x,p.y,p.z);
+ }
+ if(escaneo){
+  const e=casa.escaneo??{},q=lista(e.quitar);U.nQuitar.value=q.length;
+  q.forEach(({en:[x,y,a,f],z=[-9,99]},i)=>{U.qa.value[i].set(x,z[0],y);U.qb.value[i].set(x+a,z[1],y+f)});
+  escaneo.rotation.y=(e.giro??0)*Math.PI/180;escaneo.position.set(0,0,0);escaneo.updateMatrixWorld(true);
+  const[x,y,z]=orilla(escaneo);escaneo.position.set((e.x??0)-x,(e.z??0)-z,(e.y??0)-y);escena.add(escaneo);
+ }
+ escena.updateMatrixWorld(true);encuadrar();
+}
+// Esquina y piso del escaneo, sin contar los puntos sueltos: así las medidas parten cerca de 0,0.
+function orilla(o){
+ const X=[],Z=[],alturas=new Map(),a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3();
+ o.traverse(m=>{if(!m.isMesh)return;const p=m.geometry.attributes.position,ix=m.geometry.index,n=(ix?ix.count:p.count)/3,salto=Math.max(1,Math.floor(n/60000));
+  for(let i=0;i<n;i+=salto){const v=k=>ix?ix.getX(i*3+k):i*3+k;a.fromBufferAttribute(p,v(0)).applyMatrix4(m.matrixWorld);b.fromBufferAttribute(p,v(1)).applyMatrix4(m.matrixWorld);c.fromBufferAttribute(p,v(2)).applyMatrix4(m.matrixWorld);
+   X.push(a.x);Z.push(a.z);const nn=b.clone().sub(a).cross(c.clone().sub(a)),area=nn.length();if(area&&Math.abs(nn.y)/area>.9){const k=Math.round(a.y*20);alturas.set(k,(alturas.get(k)??0)+area)}}});
+ const bajo=l=>l.sort((p,q)=>p-q)[Math.floor(l.length*.005)]??0,mayor=Math.max(...alturas.values()),pisos=[...alturas].filter(([,s])=>s>mayor*.4).map(([k])=>k);
+ return[bajo(X),bajo(Z),(pisos.length?Math.min(...pisos):0)/20]; // el piso es el plano grande más bajo; el otro suele ser el techo
+}
+function encuadrar(){
+ const{giro=45,altura=48,acercar=1}=casa.vista??{},g=giro*Math.PI/180,h=altura*Math.PI/180,o=new T.Vector3(),hacia=new T.Vector3(Math.cos(h)*Math.sin(g),Math.sin(h),Math.cos(h)*Math.cos(g));
+ const xs=U.rect.value.slice(0,U.nRect.value),m=[Math.min(...xs.map(r=>r.x)),Math.min(...xs.map(r=>r.y)),Math.max(...xs.map(r=>r.z)),Math.max(...xs.map(r=>r.w))];marco=m;o.set((m[0]+m[2])/2,0,(m[1]+m[3])/2);
+ camara=new T.OrthographicCamera(-1,1,1,-1,.1,200);camara.position.copy(o).addScaledVector(hacia,80);camara.lookAt(o);camara.updateMatrixWorld();
+ let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const x of[m[0],m[2]])for(const z of[m[1],m[3]])for(const y of[0,U.corte.value]){const p=new T.Vector3(x,y,z).applyMatrix4(camara.matrixWorldInverse);a=Math.min(a,p.x);c=Math.max(c,p.x);b=Math.min(b,p.y);d=Math.max(d,p.y)}
+ const k=Math.max((c-a)/930,(d-b)/960)/acercar,X=(a+c)/2,Y=(b+d)/2;Object.assign(camara,{left:X-k*ANCHO/2,right:X+k*ANCHO/2,bottom:Y-k*ALTO/2,top:Y+k*ALTO/2});camara.updateProjectionMatrix();
+ const e=Math.max((m[2]-m[0]+2)/ANCHO,(m[3]-m[1]+2)/ALTO);arriba=new T.OrthographicCamera(-e*ANCHO/2,e*ANCHO/2,e*ALTO/2,-e*ALTO/2,.1,200);arriba.position.set(o.x,90,o.z);arriba.up.set(0,0,-1);arriba.lookAt(o);arriba.updateMatrixWorld();
+}
+const enPlano=(p,cam=camara)=>{const q=p.clone().project(cam);return[(q.x+1)*ANCHO/2,(1-q.y)*ALTO/2]};
+
+// ---- Capas
+const DIA='*dia',NOCHE='*noche'; // con * no chocan con el id de ningún punto
+const alcanceDe=q=>q.alcance??Math.min(3.2,Math.max(1.3,.62*Math.max(...[q.pieza].flat().flatMap(z=>rects(casa.piezas.find(p=>p.id===z))).flatMap(r=>[r[2],r[3]]))));
+function capa(id,cam=camara){
+ if(cam===camara&&cache[id])return cache[id];
+ const fondo=id===DIA||id===NOCHE,luz=lista(casa.luces).find(q=>q.id===id),b=brillos[id],q=luz??lista(casa.equipos).find(x=>x.id===id);
+ U.base.value.set(...id===DIA?[.8,.82,.87]:id===NOCHE?[.075,.095,.18]:[0,0,0]);U.fuerza.value=0;U.recorta.value=cam===camara?1:0;
+ if(!fondo){const zonas=[q.pieza].flat();casa.piezas.forEach((p,i)=>U.enPieza.value[i]=zonas.includes(p.id)?1:0);U.la.value.copy(v3(q.en));U.lb.value.copy(v3(q.hasta??q.en));if(q.silueta){U.la.value.y+=.7;U.lb.value.y+=.7}
+  U.lcol.value.set(luz?luz.tinte?'#ffffff':luz.color??'#ffbe73':b.color);U.fuerza.value=luz?luz.fuerza??1:.35;U.alcance.value=luz?alcanceDe(luz):.8}
+ if(b){for(const k of b.piezas)k.visible=true;b.mueble?.propio.value.copy(b.color).multiplyScalar(.6)}
+ R.render(escena,cam);
+ if(b){for(const k of b.piezas)k.visible=false;b.mueble?.propio.value.set(0)}
+ const c=document.createElement('canvas');c.width=ANCHO;c.height=ALTO;const g=c.getContext('2d');if(!fondo){g.fillStyle='#000';g.fillRect(0,0,ANCHO,ALTO)}
+ g.imageSmoothingQuality='high';g.drawImage(R.domElement,0,0,ANCHO,ALTO);
+ return cam===camara?cache[id]=c:c;
+}
+// Cada pieza escribe sus datos en la esquina libre más cercana, salvo que diga dónde.
+function fichas(){
+ const W=ANCHO-FICHA[0],H=ALTO-FICHA[1],libres=casa.piezas.filter(p=>!p.ficha),puestas=casa.piezas.flatMap(p=>p.ficha?[p.ficha]:[]);
+ let lugares=[0,H/3,H*2/3,H].flatMap(y=>[0,W].map(x=>[x,y,y%H?400:0])); // las del medio, solo si faltan esquinas
+ const vacios=lugares.filter(([x,y])=>!puestas.some(([a,b])=>Math.abs(a-x)<FICHA[0]&&Math.abs(b-y)<FICHA[1]));if(vacios.length>=libres.length)lugares=vacios;
+ let mejor=[],min=Infinity;const costo=(p,[x,y,extra])=>{const[a,b,c,d]=rects(p)[0],q=enPlano(new T.Vector3(a+c/2,0,b+d/2));return Math.hypot(q[0]-x-FICHA[0]/2,q[1]-y-FICHA[1]/2)+extra};
+ const ir=(l,s)=>{if(s>=min)return;if(l.length===libres.length){min=s;mejor=l;return}lugares.forEach((z,i)=>{if(!l.includes(i))ir([...l,i],s+costo(libres[l.length],z))})};ir([],0);
+ return casa.piezas.map(p=>{const[x,y]=p.ficha??lugares[mejor[libres.indexOf(p)]];return{id:p.id,nombre:p.nombre??p.id,x:Math.round(x),y:Math.round(y)}});
+}
+function hacerPlano(){
+ const img=id=>capa(id).toDataURL('image/webp',.86),dentro=(v,m)=>Math.min(m,Math.max(0,Math.round(v)));
+ const punto=q=>{const p=v3(q.en);if(q.silueta)p.y+=1.27;const[x,y]=enPlano(p);return{id:q.id,nombre:q.nombre??q.id,x:dentro(x,ANCHO),y:dentro(y,ALTO)}};
+ return{ancho:ANCHO,alto:ALTO,dia:img(DIA),noche:img(NOCHE),piezas:fichas(),puntos:[...lista(casa.luces).map(q=>({...punto(q),luz:[img(q.id)],...q.tinte?{tinte:true}:{}})),...lista(casa.equipos).map(q=>({...punto(q),pieza:q.pieza,...brillos[q.id]?{luz:[img(q.id)]}:{},...q.natural?{natural:true}:{}}))]};
+}
+
+// ---- Página
+function dibujar(){
+ const g=$('lienzo').getContext('2d');g.globalCompositeOperation='source-over';g.fillStyle='#000';g.fillRect(0,0,ANCHO,ALTO);if(!escena)return;
+ if(vista==='arriba'){
+  g.drawImage(capa(DIA,arriba),0,0);g.lineWidth=1;g.font='16px system-ui';
+  const P=(x,y)=>enPlano(new T.Vector3(x,0,y),arriba),[a,b,c,d]=marco.map((v,i)=>i<2?Math.floor(v)-1:Math.ceil(v)+1);
+  for(let x=a;x<=c;x++){const[X]=P(x,0);g.strokeStyle=x?'#ffffff40':'#7fdcff';g.beginPath();g.moveTo(X,0);g.lineTo(X,ALTO);g.stroke();g.fillStyle='#fff';g.fillText(x,X+4,16)}
+  for(let y=b;y<=d;y++){const[,Y]=P(0,y);g.strokeStyle=y?'#ffffff40':'#7fdcff';g.beginPath();g.moveTo(0,Y);g.lineTo(ANCHO,Y);g.stroke();g.fillStyle='#fff';g.fillText(y,4,Y-4)}
+  g.lineWidth=2;g.strokeStyle='#ffd166';g.font='600 18px system-ui';for(const p of casa.piezas)for(const[x,y,w,f]of rects(p)){const[X,Y]=P(x,y),[X2,Y2]=P(x+w,y+f);g.strokeRect(X,Y,X2-X,Y2-Y);g.fillStyle='#ffd166';g.fillText(p.id,X+8,Y+24)}
+  for(const q of[...lista(casa.luces),...lista(casa.equipos)]){const[X,Y]=enPlano(v3(q.en),arriba);g.fillStyle=lista(casa.luces).includes(q)?'#ffbe73':'#7fdcff';g.beginPath();g.arc(X,Y,6,0,7);g.fill()}
+  return;
+ }
+ g.drawImage(capa(noche?NOCHE:DIA),0,0);g.globalCompositeOperation='screen';for(const id of prendidos)g.drawImage(capa(id),0,0);g.globalCompositeOperation='source-over';
+ for(const f of fichas()){g.strokeStyle='#ffffff30';g.lineWidth=1;g.strokeRect(f.x+.5,f.y+.5,FICHA[0]-1,FICHA[1]-1);g.fillStyle='#aab3c8';g.font='500 28px system-ui';g.fillText(f.nombre,f.x+4,f.y+30,FICHA[0]-8);g.fillStyle='#d5dbe9';g.font='500 62px system-ui';g.fillText('22.5°',f.x+4,f.y+94)}
+}
+function botones(){
+ const boton=(texto,puesto,al)=>{const b=document.createElement('button');b.textContent=texto;b.setAttribute('aria-pressed',puesto);b.onclick=()=>{al();botones();dibujar()};return b};
+ $('vistas').replaceChildren(boton(t('On the TV','En la tele'),vista==='final',()=>vista='final'),boton(t('From above, with meters','Desde arriba, con metros'),vista==='arriba',()=>vista='arriba'),boton(t('Night','Noche'),noche,()=>noche=!noche));
+ $('encender').replaceChildren(...!casa||vista==='arriba'?[]:[...lista(casa.luces),...lista(casa.equipos).filter(q=>brillos[q.id])].map(q=>boton(q.nombre??q.id,prendidos.has(q.id),()=>prendidos.has(q.id)?prendidos.delete(q.id):prendidos.add(q.id))));
+}
+function avisar(l,bien){$('avisos').replaceChildren(...l.map(x=>{const li=document.createElement('li');li.textContent=x;if(bien)li.className='bien';return li}))}
+function actualizar(){
+ let c;try{c=JSON.parse($('texto').value)}catch(e){$('guardar').disabled=true;return avisar([t('The JSON has an error: ','El JSON tiene un error: ')+e.message])}
+ const e=revisar(c);$('guardar').disabled=e.length>0;if(e.length)return avisar(e);
+ casa=c;armar();for(const id of[...prendidos])if(!brillos[id]&&!lista(c.luces).some(q=>q.id===id))prendidos.delete(id);
+ botones();dibujar();avisar([t('Ready to save.','Listo para guardar.')],true);
+}
+async function abrirEscaneo(datos){
+ const g=await new GLTFLoader().parseAsync(datos,'');let n=0;g.scene.traverse(o=>{if(o.isMesh){n++;o.userData.escaneo=true;o.material=Array.isArray(o.material)?o.material.map(piel):piel(o.material)}});
+ if(!n)throw new Error(t('it has no surfaces','no tiene superficies'));escaneo=new T.Group();escaneo.add(g.scene);
+}
+const bajar=(texto,nombre)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([texto],{type:'application/json'}));a.download=nombre;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+let espera;$('texto').oninput=()=>{onbeforeunload=e=>e.preventDefault();clearTimeout(espera);espera=setTimeout(actualizar,400)};
+$('casa').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f){$('texto').value=await f.text();actualizar()}};
+$('escaneo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;avisar([t('Opening the scan…','Abriendo el escaneo…')],true);try{await abrirEscaneo(await f.arrayBuffer());vista='arriba';actualizar();botones()}catch(x){avisar([t('The scan could not be opened: ','No se pudo abrir el escaneo: ')+x.message])}};
+$('bajar').onclick=()=>{bajar($('texto').value,'casa.json');onbeforeunload=null};
+$('guardar').onclick=()=>{
+ clearTimeout(espera);actualizar();if($('guardar').disabled)return; // lo último escrito, aunque no se haya dibujado
+ avisar([t('Saving…','Guardando…')],true);$('guardar').disabled=true;
+ setTimeout(()=>{ // deja que el aviso se vea: son varias imágenes
+  try{const p=JSON.stringify(hacerPlano());if(p.length>8e6)return avisar([t('The file is over 8 MB. Use Chrome, Edge or Firefox, or remove some glows.','El archivo pasa de 8 MB. Usa Chrome, Edge o Firefox, o quita algunos brillos.')]);bajar(p,'plano.json');avisar([t('Saved as plano.json. Load it from the phone page.','Guardado como plano.json. Cárgalo desde la página del teléfono.')],true)}
+  catch(x){avisar([t('The file could not be made: ','No se pudo hacer el archivo: ')+x.message])}finally{$('guardar').disabled=false}
+ },50);
+};
+$('lienzo').onclick=e=>{ // las medidas del lugar que se toca
+ if(!escena)return;const c=$('lienzo').getBoundingClientRect(),k=Math.min(c.width/ANCHO,c.height/ALTO),x=(e.clientX-c.left-(c.width-ANCHO*k)/2)/k,y=(e.clientY-c.top-(c.height-ALTO*k)/2)/k,r=new T.Raycaster();
+ r.setFromCamera(new T.Vector2(x/ANCHO*2-1,1-y/ALTO*2),vista==='arriba'?arriba:camara);
+ const q=r.intersectObjects(escena.children).find(i=>i.object.visible&&i.point.y<=U.corte.value&&!(i.object.userData.escaneo&&vista!=='arriba'&&!U.rect.value.slice(0,U.nRect.value).some(r=>i.point.x>r.x-.2&&i.point.x<r.z+.2&&i.point.z>r.y-.2&&i.point.z<r.w+.2))&&!(i.object.userData.escaneo&&U.qa.value.slice(0,U.nQuitar.value).some((a,j)=>{const b=U.qb.value[j],p=i.point;return p.x>a.x&&p.x<b.x&&p.y>a.y&&p.y<b.y&&p.z>a.z&&p.z<b.z})));
+ $('punto').textContent=q?`[${[q.point.x,q.point.z,Math.max(0,q.point.y)].map(v=>v.toFixed(2)).join(', ')}]  ${t('x, y, height','x, y, altura')}`:'';
+};
+// Para design/plano.js, que usa esta misma página sin ventana.
+window.plano={cargar:async(texto,glb)=>{if(glb)await abrirEscaneo(await(await fetch(glb)).arrayBuffer());$('texto').value=texto;actualizar();return $('guardar').disabled?[...$('avisos').children].map(x=>x.textContent):[]},hacer:()=>JSON.stringify(hacerPlano()),
+ ver:(v,n,ids)=>{vista=v;noche=n;prendidos.clear();for(const id of ids==='todo'?[...lista(casa.luces),...lista(casa.equipos).filter(q=>brillos[q.id])].map(q=>q.id):ids)prendidos.add(id);dibujar();return $('lienzo').toDataURL('image/png')}};
+$('texto').value=JSON.stringify({vista:{giro:45,altura:48},corte:1.4,piezas:[{id:'living',nombre:t('Living room','Living'),en:[0,0,5,4]}],muros:[{de:[0,0],a:[5,0]},{de:[0,0],a:[0,4]}],muebles:[{en:[.3,1,.9,2],alto:.8,color:'#4f7a72',redondo:.1}],luces:[{id:'living-light',nombre:t('Living room light','Luz del living'),pieza:'living',en:[2.5,2,2.2]}],equipos:[{id:'living-temp',nombre:t('Living room','Living'),pieza:'living',en:[4,3,0]}]},null,1).replace(/\[\s+([^[\]{}]+?)\s+\]/g,(m,x)=>`[${x.replace(/\s+/g,' ')}]`);
+botones();actualizar();
+</script>

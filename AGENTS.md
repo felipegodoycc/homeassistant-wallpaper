@@ -5,8 +5,9 @@
 Most people who open this folder want the app on their TV, not to change the code.
 
 - **Install, connect, configure, fix or uninstall it:** read [docs/ai-install.md](docs/ai-install.md) completely and follow "For the assistant". Guide them step by step, in their language, starting with its step 1. Do not change the code or commit anything.
+- **Make the floor plan of their home** (a scan, a plan or measurements, for the My home theme): follow "For the assistant" in [docs/my-home.md](docs/my-home.md#for-the-assistant). Keep their files outside the repository.
 - **Change the code:** use the rest of this file.
-- **Not clear, or they only greet you:** say in one or two sentences what this is and ask whether they want to install it, configure one already installed, or work on the code.
+- **Not clear, or they only greet you:** say in one or two sentences what this is and ask whether they want to install it, configure one already installed, make the floor plan of their home, or work on the code.
 
 Never ask for the Home Assistant token, in any of these cases.
 
@@ -25,6 +26,8 @@ An Android `DreamService` that shows a local web page in a `WebView`. The page t
 | `assets/setup.html`, `setup.js` | The phone page |
 | `assets/idiomas.js` | Translations, dates and times |
 
+`design/plano.html` makes the floor plan file from a description in meters and an optional scan; `design/plano.js` runs the same page without a window.
+
 Code, comments and JSON keys are in Spanish. Keep it that way so the code stays consistent.
 
 ## Commands
@@ -33,6 +36,7 @@ Code, comments and JSON keys are in Spanish. Keep it that way so the code stays 
 node --test test/casa.test.js
 ANDROID_HOME=~/Android/Sdk ./gradlew assembleDebug lintDebug   # JDK 21
 node design/capturas.js                                         # images in docs/img, needs Playwright
+node design/plano.js design/casa-ejemplo.json OUTPUT_FOLDER     # after changing plano.html, needs Playwright
 ```
 
 Run the first two before proposing a change. If you change how something looks, regenerate the images and look at them in both languages.

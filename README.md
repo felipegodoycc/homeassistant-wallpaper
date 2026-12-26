@@ -21,7 +21,7 @@ A screensaver for Google TV that shows your home from Home Assistant. It is read
 | ![Mountains](docs/img/en/cordillera.jpg) **Mountains**: each ridge is a room's last 24 hours | ![Constellation](docs/img/en/constelacion.jpg) **Constellation**: whatever is on shines |
 | ![Aquarium](docs/img/en/acuario.jpg) **Aquarium**: each device is an animal | ![Neon](docs/img/en/neon.jpg) **Neon**: signs that light up with your devices |
 | ![Quartz](docs/img/en/cuarzo.jpg) **Quartz**: an 80s digital clock | ![Quartz at night](docs/img/en/cuarzo-noche.jpg) **Quartz** at night |
-| ![My home](docs/img/en/plano.jpg) **My home**: your own floor plan, lit by your lights ([how to make it](docs/floor-plan.md)) | |
+| ![My home](docs/img/en/plano.jpg) **My home**: your own floor plan, lit by your lights ([how to make yours](#your-own-home)) | |
 
 ### Sky layouts
 
@@ -33,6 +33,19 @@ The first image is **Sky** in its Normal layout. Sky is the only theme with a ch
 | A large clock, 3 rooms and alerts. Devices are not listed, but their alerts still appear | 3 rooms and 8 devices | 6 rooms and 15 devices |
 
 You can choose up to 6 rooms and 24 devices with any theme. What does not fit takes turns every 30 seconds, and anything with an alert stays on screen.
+
+### Your own home
+
+**My home** needs a plan of your home, made once on a computer:
+
+1. Open `design/plano.html` in the browser. Describe your rooms, lights and devices in meters, or draw them over a 3D scan (GLB).
+2. Save the file for the TV.
+3. Load it from the phone page and choose the devices of each point.
+
+You do not need to know 3D design, and nothing is uploaded. The [step-by-step guide](docs/my-home.md) covers doing it yourself or with an AI assistant.
+
+| ![An invented home from above, with a grid in meters](docs/img/my-home-above.jpg) | ![The same home at night with its lights on](docs/img/my-home-night.jpg) |
+|---|---|
 
 All images show a made-up home.
 
@@ -54,7 +67,7 @@ claude   # or: codex
 
 If it asks whether you trust the folder, accept: otherwise it does not read the instructions. Then write, in your language: **"Help me install this on my TV"**. It checks what your computer is missing, runs the commands with your permission and tells you what to do on the TV and the phone. You type the Home Assistant token on your phone, never in the chat.
 
-It can also help later: **"Help me choose what the TV shows"**, **"The TV does not connect"** or **"Uninstall it"**. What it does is written in [docs/ai-install.md](docs/ai-install.md).
+It can also help later: **"Help me make the floor plan of my home"**, **"Help me choose what the TV shows"**, **"The TV does not connect"** or **"Uninstall it"**. What it does is written in [docs/ai-install.md](docs/ai-install.md) and [docs/my-home.md](docs/my-home.md#for-the-assistant).
 
 ### By hand
 
@@ -157,6 +170,7 @@ Weather uses the location of the Home Assistant entity. For another city, add an
 
 **Not tested:**
 
+- The floor plan tool with homes other than the example and one real scan, or with scans from many apps.
 - Any other device: other Google TV and Android TV models, Fire TV, tablets.
 - Android 11 to 13. The app allows them, but nobody has run it there.
 - Many hours or days without stopping, and its long-term effect on OLED screens. The app reduces static content; it cannot promise there will be no burn-in.
