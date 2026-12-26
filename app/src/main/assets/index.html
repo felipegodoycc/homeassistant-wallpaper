@@ -233,17 +233,20 @@ function ponerPlano(json){
 function pintarPlano(){
  if(!plano){$('plano').innerHTML=`<p>${tr('Carga el plano de tu casa desde el teléfono.')}</p>`;return}
  const l=puntosDe(plano,estados,config),fichas=fichasDe(plano,l),pc=(v,t)=>v/t*100+'%',clase=q=>q.aviso?'aviso':q.on?'activo':'';
- for(const x of $('plano').querySelectorAll('.luz')){const q=l.find(q=>q.id===x.dataset.p);x.style.opacity=q.on||q.aviso?1:0;if(q.on&&q.tinte)x.style.backgroundColor=q.color||'#fff'}
+ for(const x of $('plano').querySelectorAll('.luz')){const q=l.find(q=>q.id===x.dataset.p);x.classList.toggle('prendida',!!(q.on||q.aviso));if(q.on&&q.tinte)x.style.backgroundColor=q.color||'#fff'}
  $('puntos').innerHTML='<svg id="lineas" aria-hidden="true"></svg>'+l.filter(q=>q.tipo!=='luz'&&(q.on||q.aviso)).map(q=>`<i class="punto ${clase(q)}" style="left:${pc(q.x,plano.ancho)};top:${pc(q.y,plano.alto)}"></i>`).join('')
   +fichas.map(z=>`<div class="ficha" style="left:${pc(z.x,plano.ancho)};top:${pc(z.y,plano.alto)};max-width:min(340px,${pc(plano.ancho-z.x,plano.ancho)})"><h3>${esc(z.nombre)}${z.ocupada===undefined?'':`<span class="${z.ocupada?'ocupada':''}"><svg viewBox="0 0 24 24" aria-hidden="true">${I.persona}</svg>${tr(z.ocupada?'Ocupado':'Vacío')}</span>`}</h3>${z.temp?`<div class="grado"><b>${esc(z.temp.texto)}</b><span>${esc(z.temp.resto)}</span></div>`:''}${z.filas.map(q=>`<p class="${clase(q)}"><svg viewBox="0 0 24 24" aria-hidden="true">${I[q.icono]}</svg><span>${esc(q.fila)}</span></p>`).join('')}</div>`).join('');
  // Una línea desde cada fila encendida o con aviso hasta su punto.
  const W=$('puntos').offsetWidth,H=$('puntos').offsetHeight,cajas=[...$('puntos').querySelectorAll('.ficha')];
  for(const f of cajas)if(f.offsetTop+f.offsetHeight>H)f.style.top=Math.max(0,H-f.offsetHeight)+'px'; // una ficha larga sube
  $('lineas').innerHTML=fichas.flatMap((z,i)=>{
-  const f=cajas[i],filas=[...f.querySelectorAll('p')];
-  return z.filas.map((q,k)=>[q,filas[k]]).filter(([q])=>q.on||q.aviso).map(([q,n])=>{
-   const X=q.x/plano.ancho*W,izq=X<f.offsetLeft+f.offsetWidth/2,borde=izq?f.offsetLeft-10:f.offsetLeft+f.offsetWidth+10,y=f.offsetTop+n.offsetTop+n.offsetHeight/2,x=izq?f.offsetLeft-4:f.offsetLeft+n.lastElementChild.offsetLeft+n.lastElementChild.offsetWidth+8;
-   return`<path class="${clase(q)}" d="M${x} ${y}H${borde}L${X} ${q.y/plano.alto*H}"/>`});
+  const f=cajas[i],con=z.filas.filter(q=>q.on||q.aviso),p=[...f.querySelectorAll('p')].slice(0,con.length),alto=n=>f.offsetTop+n.offsetTop+n.offsetHeight/2;
+  const fin=q=>{const X=q.x/plano.ancho*W,izq=X<f.offsetLeft+f.offsetWidth/2;return{izq,X,Y:q.y/plano.alto*H,borde:izq?f.offsetLeft-10:f.offsetLeft+f.offsetWidth+10}};
+  const ys=p.map(alto),orden=sinCruces(con.length,(i,k)=>{const{izq,X,Y,borde}=fin(con[i]),vuelve=!izq&&X<borde?1e4*(Y>ys[k]?con.length-1-k:k):0;return Math.hypot(X-borde,Y-ys[k])+vuelve}); // la que vuelve por debajo de su ficha va al final, para no cortar a las otras
+  p[0]?.before(...orden.map(i=>p[i]));
+  return con.map((q,k)=>{
+   const n=p[k],{izq,X,Y,borde}=fin(q),x=izq?f.offsetLeft-4:f.offsetLeft+n.lastElementChild.offsetLeft+n.lastElementChild.offsetWidth+8;
+   return`<path class="${clase(q)}" d="M${x} ${alto(n)}H${borde}L${X} ${Y}"/>`});
  }).join('');
 }
 // Al perder la conexión se borran los datos: un estado viejo se leería como actual.

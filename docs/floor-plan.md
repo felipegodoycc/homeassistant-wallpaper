@@ -44,7 +44,7 @@ Lights with `luz` light up their room and have no text or line. You can add up t
 Everything else is written next to its room:
 
 - The first temperature sensor of the room is the large number. A second sensor in the same point, such as humidity, goes next to it.
-- Up to 4 lines follow: alerts first, then what is on, then other values such as a battery level.
+- Up to 4 lines follow: first alerts and what is on, in the order that keeps their lines from crossing, then other values such as a battery level.
 - A blue line joins each device that is on with its place on the plan. A yellow line does the same for open doors and windows, leaks and the alerts you set in **Devices**.
 - A power sensor counts as on above 10 W.
 - Devices other than lights that have `luz` also glow while they are on or have an alert.

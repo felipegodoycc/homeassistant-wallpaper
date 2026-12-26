@@ -155,6 +155,12 @@ test('plano: los equipos con capa brillan y conservan su fila, y las luces toman
  const r=ver('900',[255,155,55],'color_temp');assert.deepEqual(r.map(x=>[x.tipo,x.on]),[['luz',true],['luz',true],['dato',true],['luz',true]]);assert.match(r[2].fila,/900/);
  assert.equal(r[0].color,'rgb(255,190,125)');assert.equal(r[1].color,'');assert.equal(ver('3',[255,0,0],'rgb')[0].color,'rgb(255,0,0)');assert.equal(ver('3',['x);'])[0].color,'');assert.equal(ver('3')[2].on,false)});
 
+test('plano: el orden de las filas no cruza sus líneas',()=>{
+ const fin=[[100,300],[90,10],[200,150],[60,80]],corta=([a,b],[c1,d])=>{const g=(p,q,r)=>Math.sign((q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]));return g(a,b,c1)!==g(a,b,d)&&g(c1,d,a)!==g(c1,d,b)};
+ const o=c.sinCruces(4,(i,k)=>Math.hypot(fin[i][0],fin[i][1]-k*40)),l=o.map((i,k)=>[[0,k*40],fin[i]]);
+ assert.equal(new Set(o).size,4);for(let i=0;i<4;i++)for(let j=0;j<i;j++)assert.ok(!corta(l[i],l[j]));
+ assert.deepEqual([c.sinCruces(0),c.sinCruces(2,()=>1)],[[],[0,1]])});
+
 test('plano: cada pieza dice si está ocupada solo con sensores de presencia',()=>{
  const W='data:image/webp;base64,AAAA',p=c.limpiarPlano({ancho:900,alto:900,dia:W,piezas:[{id:'a',nombre:'A',x:0,y:0},{id:'b',nombre:'B',x:0,y:0}],puntos:[['p','a'],['q','a'],['m','b']].map(([id,pieza])=>({id,pieza,x:1,y:1}))});
  const ver=(x,y)=>c.fichasDe(p,c.puntosDe(p,new Map([['binary_sensor.p',{s:x,a:{device_class:'occupancy'}}],['binary_sensor.q',{s:y,a:{device_class:'presence'}}],['binary_sensor.m',{s:'off',a:{device_class:'motion'}}]]),{plano:{p:['binary_sensor.p'],q:['binary_sensor.q'],m:['binary_sensor.m']}})).map(z=>[z.id,z.ocupada]);

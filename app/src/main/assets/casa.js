@@ -233,6 +233,12 @@ function fichasDe(plano,puntos){
   return{...z,temp,ocupada:hay.length?hay.some(q=>q.ocupada):undefined,filas:l.filter(q=>q.fila&&(q!==temp||q.aviso)).sort((a,b)=>orden(a)-orden(b)).slice(0,4)};
  }).filter(z=>z.temp||z.filas.length||z.ocupada!==undefined);
 }
+// Qué fila va en cada lugar: el orden con las líneas más cortas en total nunca las cruza. largo(fila,lugar) no puede ser negativo.
+function sinCruces(n,largo){
+ let mejor,min=Infinity;
+ const ir=(p,suma)=>{if(suma>min-1e-6)return;if(p.length===n){min=suma;mejor=p;return}for(let i=0;i<n;i++)if(!p.includes(i))ir([...p,i],suma+largo(i,p.length))};
+ ir([],0);return mejor;
+}
 
 // Qué se ve en "Afuera".
 const MODOS={sensor:'Mi sensor',clima:'Clima y pronóstico','clima+agenda':'Clima y calendario','sensor+agenda':'Mi sensor y calendario',agenda:'Solo calendario'};
@@ -364,4 +370,4 @@ function horaCielo(h,sol){
 }
 // oscuro: 0 de día, 1 en plena noche. La noche nunca brilla más que el día.
 const sombra=(oscuro,noche=NOCHE.normal,dia=DIA.normal)=>1-(dia+(Math.min(noche,dia)-dia)*oscuro)/100;
-if(typeof module!=='undefined')module.exports={limpiarPlano,puntosDe,fichasDe,dato,parientes,ESTADOS,CONDICIONES,serie,enWatts,MODOS,modoDe,modosCon,ponerModo,agendaDe,calendariosDe,restante,TEMAS,TIEMPO,plantillaDe,climaDe,pagina,MAX_EQUIPOS,PLANTILLAS,I,ICONOS,TIPOS,tipoDe,texto,iconoDe,limpiar,idsDe,proponer,aplicar,modelo,horaCielo,sombra};
+if(typeof module!=='undefined')module.exports={limpiarPlano,puntosDe,fichasDe,sinCruces,dato,parientes,ESTADOS,CONDICIONES,serie,enWatts,MODOS,modoDe,modosCon,ponerModo,agendaDe,calendariosDe,restante,TEMAS,TIEMPO,plantillaDe,climaDe,pagina,MAX_EQUIPOS,PLANTILLAS,I,ICONOS,TIPOS,tipoDe,texto,iconoDe,limpiar,idsDe,proponer,aplicar,modelo,horaCielo,sombra};
