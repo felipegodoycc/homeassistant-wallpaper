@@ -183,7 +183,7 @@ body{margin:0;background:#16181d;color:#eceef2;font:16px/1.5 Figtree,system-ui,s
 <div id="sun"></div><svg id="escena" viewBox="0 0 1920 1080" aria-hidden="true"></svg>
 <main id="home"><section id="now"><div id="clock"></div><div id="date"></div><div id="status"></div>
 <div id="out"></div></section>
-<section id="tiles"></section></main>
+<section id="tiles"></section><div id="plano"></div></main>
 <div id="dim"></div><div id="menu" hidden></div></div></div>
 <script src="idiomas.js"></script><script src="casa.js"></script><script src="temas.js"></script><script src="lienzos.js"></script>
 <script>
@@ -218,7 +218,21 @@ function pintar(){
  $('status').textContent=aviso?tr(aviso):m.estado;
  $('status').className=!aviso&&m.equipos.some(q=>q.clase==='warn')?'alerta':'';
  $('tv').className=(tema?'tema ':'')+(TEMAS[tema]?.lienzo?'lienzo ':'')+p+(m.afuera?'':' solo')+($('status').textContent.length>75?' largo':'')+($('out').querySelector('.dias,.agenda')?'':' vacio');
- if(TEMAS[tema]?.lienzo){adornar(tema,vista);draw()}
+ if(TEMAS[tema]?.lienzo){adornar(tema,vista);if(tema==='plano')pintarPlano();draw()}
+}
+// Mi casa: las imágenes se crean una vez y después solo cambia su opacidad.
+let plano=null;
+function ponerPlano(json){
+ try{plano=limpiarPlano(JSON.parse(json))}catch{plano=null}
+ $('plano').innerHTML=plano?`<img src="${plano.dia}" alt=""><img id="planoNoche" src="${plano.noche}" alt="">${plano.puntos.flatMap(q=>q.luz.map(x=>`<img class="luz" data-p="${q.id}" src="${x}" alt="">`)).join('')}<div id="puntos"></div>`:'';
+ if(plano)$('plano').style.setProperty('--r',plano.ancho/plano.alto);
+ if(config.tema==='plano')pintar();
+}
+function pintarPlano(){
+ if(!plano){$('plano').innerHTML=`<p>${tr('Carga el plano de tu casa desde el teléfono.')}</p>`;return}
+ const l=puntosDe(plano,estados,config);
+ for(const x of $('plano').querySelectorAll('.luz'))x.style.opacity=l.find(q=>q.id===x.dataset.p).on?1:0;
+ $('puntos').innerHTML=l.filter(q=>q.tipo&&q.tipo!=='luz').map(q=>`<div class="${q.tipo}${q.tipo==='equipo'&&q.resto?' con':''}${q.aviso?' aviso':q.on?' on':''}" style="left:${q.x/plano.ancho*100}%;top:${q.y/plano.alto*100}%">${q.tipo==='equipo'?`<svg viewBox="0 0 24 24" aria-hidden="true">${I[q.icono]}</svg>${q.resto?`<b>${esc(q.resto)}</b>`:''}`:`<b>${esc(q.texto)}</b>${q.tipo==='temp'?`${q.resto?`<em>${esc(q.resto)}</em>`:''}<span>${esc(q.nombre)}</span>`:''}`}</div>`).join('');
 }
 // Al perder la conexión se borran los datos: un estado viejo se leería como actual.
 function sinDatos(texto){aviso=texto;estados.clear();pronostico={};historial={};eventos=null;pintar()}
@@ -357,6 +371,7 @@ function draw(){
  $('tv').style.background=lienzo?lienzo.fondo:tema==='tinta'?'#000':tema==='pixel'?`linear-gradient(${c[0]} 25%,${c[1]} 25% 48%,${c[2]} 48%)`:tema==='orbita'?`linear-gradient(rgba(6,12,28,.5) 0 100%),radial-gradient(circle at ${flip?1380:540}px 540px,${c[1]},${c[0]} 75%)`:`linear-gradient(${c})`;
  const escena=lienzo?lienzo.escena:tema==='orbita'?anillo(d,estados.get('sun.sun'),config.exterior.clima?pronostico.hourly:[],flip,agenda?.lista):tema==='pixel'?casaPixel(h,casa,flip,!!document.querySelector('.dias,.agenda')):'';
  if(escena!==dibujada)$('escena').innerHTML=dibujada=escena;
+ if($('planoNoche'))$('planoNoche').style.opacity=oscuro;
  $('dim').style.opacity=sombra(oscuro,config.noche,config.dia);
  const day=h>6.500&&h<20.900,p=day?(h-6.500)/14.400:((h+24-20.900)%24)/9.600;
  $('sun').style.left=p*100+'%';$('sun').style.top=100-Math.sin(p*Math.PI)*85+'%';

@@ -134,3 +134,14 @@ test('varios datos del mismo equipo',()=>{const E=(s,friendly_name,a={})=>({s,a:
  assert.deepEqual(c.idsDe(c.limpiar({equipos:[{ids:['light.a'],detalle:['sensor.b','sensor.c']}]})),['light.a','sensor.b','sensor.c'])});
 test('Fahrenheit: los medidores reciben Celsius',()=>{const f=a=>{const id=a.id??'sensor.t';return Math.round(c.modelo(new Map([[id,{s:'cool',a:{},...a}]]),c.limpiar({ambientes:[{temp:id}]})).ambientes[0].c)};
  assert.deepEqual([f({s:'77',a:{unit_of_measurement:'°F'}}),f({s:'25',a:{unit_of_measurement:'°C'}}),f({id:'weather.x',a:{temperature:32,temperature_unit:'°F'}}),f({id:'climate.x',a:{current_temperature:77}}),f({id:'climate.x',a:{current_temperature:25}})],[25,25,0,25,25])});
+
+test('plano: solo imágenes incrustadas y puntos válidos, y cada punto según su dispositivo',()=>{
+ const W='data:image/webp;base64,AAAA',q=(id,m={})=>({id,nombre:id,x:10,y:10,...m}),P=m=>c.limpiarPlano({ancho:900,alto:900,dia:W,puntos:[q('luz',{luz:[W,'http://x/a.png']}),q('t'),q('p'),q('k'),q('"><b>'),q('constructor'),q(123),q('lejos',{x:901}),null],...m});
+ for(const x of [null,{},{ancho:900,alto:900,dia:'http://x/a.png'},{ancho:900,alto:900,dia:W+'" onerror="x'}])assert.equal(c.limpiarPlano(x),null);
+ const p=P();assert.deepEqual(p.puntos.map(x=>x.id),['luz','t','p','k']);assert.deepEqual(p.puntos[0].luz,[W]);assert.equal(p.noche,W);
+ const f=c.limpiar({tema:'plano',plano:{luz:['light.a','light.b'],t:['sensor.t'],p:['binary_sensor.p'],k:['sensor.no'],'<x>':['light.c'],vacio:[]}});
+ assert.deepEqual(Object.keys(f.plano),['luz','t','p','k']);assert.ok(c.idsDe(f).includes('light.b'));assert.ok(!c.idsDe({...f,tema:undefined}).includes('light.b'));
+ const e=new Map([['light.a',{s:'off',a:{}}],['light.b',{s:'on',a:{}}],['sensor.t',{s:'21.44',a:{device_class:'temperature',unit_of_measurement:'°C'}}],['binary_sensor.p',{s:'on',a:{device_class:'door'}}]]);
+ const r=c.puntosDe(p,e,f);assert.deepEqual(r.map(x=>x.tipo),['luz','temp','equipo','']);assert.ok(r[0].on&&r[2].aviso);assert.match(r[1].texto,/^21[.,]4°$/);
+ e.set('sensor.h',{s:'48',a:{unit_of_measurement:'%'}});const v=c.puntosDe(p,e,{plano:{t:['sensor.t','sensor.h'],p:['binary_sensor.p','sensor.h','light.a'],k:['sensor.h','sensor.h']}});assert.deepEqual([v[1].resto,v[2].resto,v[3].texto],['48%','48%','48% · 48%']);
+ e.set('sensor.t',{s:'unavailable',a:{}});assert.equal(c.puntosDe(p,e,{plano:{t:['sensor.t','sensor.h']}})[1].tipo,'')});

@@ -21,7 +21,7 @@ An Android `DreamService` that shows a local web page in a `WebView`. The page t
 | `java/.../SetupServer.java` | The local HTTP server for the phone page |
 | `assets/index.html` | The wallpaper: layout, WebSocket, movement and brightness |
 | `assets/casa.js` | Pure logic: configuration, states, alerts, forecast. Tested in Node |
-| `assets/temas.js`, `lienzos.js`, `lienzos.css` | Orbit and Pixel; the six illustrated themes |
+| `assets/temas.js`, `lienzos.js`, `lienzos.css` | Orbit and Pixel; the illustrated themes and My home |
 | `assets/setup.html`, `setup.js` | The phone page |
 | `assets/idiomas.js` | Translations, dates and times |
 

@@ -1,6 +1,8 @@
 const $=i=>document.getElementById(i),raiz=location.pathname.replace(/\/$/,'');
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 let previo={}; // clima y calendarios elegidos, por si vuelve a ese modo
+let plano=null; // el archivo de Mi casa que tiene la tele
+const MAX_PLANO=8*1024*1024; // el mismo límite que SetupServer
 let cfg=limpiar(null),estados=new Map(),abiertos=new Set();
 
 // Textos fijos de setup.html: data-t traduce el contenido; data-tp y data-ta, el ejemplo y la etiqueta.
@@ -25,6 +27,7 @@ async function cargar(){
  if(!d.conectado)return;
  estados=new Map(d.entidades.map(e=>[e.id,{s:e.estado,a:{...e.atributos,friendly_name:e.nombre,device_class:e.clase,unit_of_measurement:e.unidad}}]));
  cfg=d.config?limpiar(d.config):proponer(estados);
+ plano=limpiarPlano(await api('/plano'));
  traducir();
  if(!d.config)decir(tr('Te proponemos una selección inicial. Mírala en la tele, ajústala y guárdala.'),true);
  pintar();
@@ -50,7 +53,7 @@ function pintar(){
  const plantilla=cfg.plantilla??'normal',tope=plantillaDe(cfg),tema=cfg.tema??'cielo',ligera=!cfg.tema&&plantilla==='ligera',clima=cfg.exterior.clima,hayClima=climaDe(estados)??'',agenda=cfg.exterior.agenda,modo=modoDe(cfg.exterior),calendarios=[...estados.keys()].filter(i=>dominio(i)==='calendar'),potencias=[...estados.keys()].filter(i=>enWatts(estados.get(i))||cfg.consumo?.includes(i));
  const rota=cfg.rotar!==false,maxA=rota?MAX_AMBIENTES:tope.ambientes,maxE=rota||ligera?MAX_EQUIPOS:tope.equipos;
  const cupo=(n,max,total)=>(total>max?tr('Hasta {0}; caben {1} a la vez.',total,max):tr('Hasta {0}.',total))+(n>max?' '+tr(rota?'Se van alternando.':'Los demás quedan guardados.'):'');
- $('casa').innerHTML=`<h2>${tr('Tema')}</h2><div class="fila dos">${Object.entries(TEMAS).map(([k,v])=>`<button type="button" data-tema="${k}" aria-pressed="${k===tema}">${tr(v.nombre)}</button>`).join('')}</div><p>${tr(TEMAS[tema].texto)}</p>
+ $('casa').innerHTML=`<h2>${tr('Tema')}</h2><div class="fila dos">${Object.entries(TEMAS).map(([k,v])=>`<button type="button" data-tema="${k}" aria-pressed="${k===tema}">${tr(v.nombre)}</button>`).join('')}</div><p>${tr(TEMAS[tema].texto)}</p>${tema==='plano'?miCasa():''}
  ${cfg.tema?'':`<h2>${tr('Diseño')}</h2><div class="fila">`+Object.entries(PLANTILLAS).map(([k,v])=>`<button type="button" data-plantilla="${k}" aria-pressed="${k===plantilla}">${tr(v.nombre)}</button>`).join('')+'</div>'}
  <p>${ligera?tr('La hora en grande, temperaturas y avisos.'):tr('En pantalla caben {0} ambientes y {1} dispositivos.',tope.ambientes,tope.equipos)}</p>
  <label>${tr('Alternar lo que no cabe')}<select data-rotar><option value="1">${tr('Sí, cada 30 segundos')}</option><option value="" ${rota?'':'selected'}>${tr('No')}</option></select></label>${rota?`<p>${tr('El clima también alterna entre días y horas. Lo que tiene un aviso queda siempre a la vista.')}</p>`:''}
@@ -78,6 +81,21 @@ function pintar(){
  +(cfg.equipos.length<maxE?`<button type="button" id="masE">${tr('Agregar dispositivo')}</button>`:'')
  +`<h2>${tr('Brillo')}</h2><div class="caja">${[['dia','Brillo de día',DIA],['noche','Brillo de noche',NOCHE]].map(([k,n,r])=>`<label>${tr(n)} <output>${cfg[k]??r.normal}%</output><input type="range" data-campo="${k}" aria-label="${tr(n)}" min="${r.min}" max="${r.max}" value="${cfg[k]??r.normal}"></label>`).join('')}<p>${tr('Al mover uno, la tele muestra por unos segundos cómo se verá a esa hora. De noche nunca brilla más que de día.')}</p></div>
  <h2>${tr('Idioma y hora')}</h2><div class="caja"><label>${tr('Idioma')}<select data-idioma>${opciones(IDIOMAS,cfg.idioma,tr('El de la tele'))}</select></label><label>${tr('Formato de hora')}<select data-doce><option value="">${tr('24 horas')}</option><option value="1" ${cfg.doce?'selected':''}>${tr('12 horas')}</option></select></label></div>`;
+}
+// El plano se carga como archivo; cada punto se une aquí con sus dispositivos.
+function miCasa(){
+ if(plano){cfg.plano??={};for(const q of plano.puntos)cfg.plano[q.id]??=[]}
+ return`<div class="caja"><label>${tr(plano?'Cambiar el plano':'Archivo del plano')}<input type="file" id="archivo" accept=".json,application/json"></label><p>${tr('Queda guardado solo en la tele.')}</p></div>`
+  +(plano?caja('plano',tr('Puntos del plano'),tr('{0} de {1} con dispositivo',plano.puntos.filter(q=>cfg.plano[q.id].length).length,plano.puntos.length),plano.puntos.map(q=>`<label>${esc(q.nombre)}</label>`+[...cfg.plano[q.id],''].slice(0,q.luz.length?10:4).map((id,j)=>`<button type="button" class="elige" data-elige="plano.${q.id}.${j}" aria-label="${esc(q.nombre)}: ${esc(id?nombre(id):tr('ninguno'))}">${id?esc(nombre(id)):tr(j?'Agregar otro':'Elegir')}</button>`).join('')).join('')):'');
+}
+async function cargarPlano(archivo){
+ let texto='',nuevo=null;
+ try{texto=await archivo.text();nuevo=limpiarPlano(JSON.parse(texto))}catch{}
+ if(!nuevo||archivo.size>MAX_PLANO)return decir(tr('Ese archivo no es un plano válido.'));
+ decir(tr('Enviando el plano a la tele…'),true);
+ const r=await mandar('/plano',texto);
+ if(r.error)return decir(r.error);
+ plano=nuevo;cfg.plano=Object.fromEntries(Object.entries(cfg.plano??{}).filter(([k])=>plano.puntos.some(q=>q.id===k)));abiertos.add('plano');decir(tr('Plano cargado. Elige el dispositivo de cada punto y guarda.'),true);pintar();
 }
 function poner(camino,valor){
  const p=camino.split('.'),k=p.pop(),o=p.reduce((x,y)=>x[y],cfg);
@@ -152,6 +170,7 @@ $('casa').oninput=e=>{if(e.target.tagName==='INPUT'&&e.target.dataset.campo){
 }};
 $('casa').onchange=e=>{
  const t=e.target;
+ if(t.id==='archivo')return t.files[0]&&cargarPlano(t.files[0]);
  if(t.dataset.campo){
   if(t.type==='range')return; // ya lo tomó oninput
   poner(t.dataset.campo,t.value);

@@ -21,6 +21,7 @@ Un salvapantallas para Google TV que muestra tu casa desde Home Assistant. Es de
 | ![Cordillera](docs/img/es/cordillera.jpg) **Cordillera**: cada cerro son las últimas 24 horas de un ambiente | ![Constelación](docs/img/es/constelacion.jpg) **Constelación**: lo encendido brilla |
 | ![Acuario](docs/img/es/acuario.jpg) **Acuario**: cada dispositivo es un animal | ![Neón](docs/img/es/neon.jpg) **Neón**: letreros que se prenden con tus dispositivos |
 | ![Cuarzo](docs/img/es/cuarzo.jpg) **Cuarzo**: un reloj digital de los 80 | ![Cuarzo de noche](docs/img/es/cuarzo-noche.jpg) **Cuarzo** de noche |
+| ![Mi casa](docs/img/es/plano.jpg) **Mi casa**: el plano de tu casa, que se ilumina con tus luces ([cómo hacerlo, en inglés](docs/floor-plan.md)) | |
 
 ### Diseños de Cielo
 

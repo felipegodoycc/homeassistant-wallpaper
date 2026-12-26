@@ -21,6 +21,7 @@ A screensaver for Google TV that shows your home from Home Assistant. It is read
 | ![Mountains](docs/img/en/cordillera.jpg) **Mountains**: each ridge is a room's last 24 hours | ![Constellation](docs/img/en/constelacion.jpg) **Constellation**: whatever is on shines |
 | ![Aquarium](docs/img/en/acuario.jpg) **Aquarium**: each device is an animal | ![Neon](docs/img/en/neon.jpg) **Neon**: signs that light up with your devices |
 | ![Quartz](docs/img/en/cuarzo.jpg) **Quartz**: an 80s digital clock | ![Quartz at night](docs/img/en/cuarzo-noche.jpg) **Quartz** at night |
+| ![My home](docs/img/en/plano.jpg) **My home**: your own floor plan, lit by your lights ([how to make it](docs/floor-plan.md)) | |
 
 ### Sky layouts
 

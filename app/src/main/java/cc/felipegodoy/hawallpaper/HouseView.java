@@ -3,6 +3,7 @@ package cc.felipegodoy.hawallpaper;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.util.AtomicFile;
 import android.view.KeyEvent;
 import android.view.ViewGroup;
 import android.webkit.RenderProcessGoneDetail;
@@ -12,10 +13,15 @@ import android.webkit.WebViewClient;
 
 import org.json.JSONObject;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.function.Consumer;
 
 /** La casa en pantalla, para el salvapantallas y la vista previa. */
 final class HouseView extends WebView {
+    /** El plano del tema Mi casa, en los archivos privados de la app. */
+    static final String PLANO = "plano.json";
     private String config;
     private boolean ready, menu;
 
@@ -39,6 +45,8 @@ final class HouseView extends WebView {
                 String url = prefs.getString("url", null);
                 String token = prefs.getString("token", null);
                 ready = true;
+                String plano = plano(context);
+                if (plano != null) evaluateJavascript("ponerPlano(" + JSONObject.quote(plano) + ")", null);
                 evaluateJavascript(url != null && token != null
                         ? "conectar(" + JSONObject.quote(url) + "," + JSONObject.quote(token) + "," + quoted() + ")"
                         : "sinConfigurar()", null);
@@ -52,6 +60,15 @@ final class HouseView extends WebView {
             }
         });
         loadUrl("file:///android_asset/index.html");
+    }
+
+    /** El plano guardado, o null si no hay. */
+    static synchronized String plano(Context context) {
+        try {
+            return new String(new AtomicFile(new File(context.getFilesDir(), PLANO)).readFully(), StandardCharsets.UTF_8);
+        } catch (IOException missing) {
+            return null;
+        }
     }
 
     void show(String newConfig) {

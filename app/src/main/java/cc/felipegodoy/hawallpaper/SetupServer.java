@@ -1,6 +1,7 @@
 package cc.felipegodoy.hawallpaper;
 
 import android.content.SharedPreferences;
+import android.util.AtomicFile;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -14,6 +15,8 @@ import java.util.concurrent.Executors;
 import java.io.BufferedInputStream;
 import java.io.Closeable;
 import java.io.DataInputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -122,6 +125,9 @@ final class SetupServer extends Thread implements Closeable {
         if ("GET".equals(request[0])) {
             if (route.equals("/datos")) {
                 send(out, "200 OK", datos().toString());
+            } else if (route.equals("/plano")) {
+                String plano = HouseView.plano(activity);
+                send(out, "200 OK", plano == null ? "null" : plano);
             } else if (route.isEmpty() || route.equals("/setup.js") || route.equals("/casa.js") || route.equals("/idiomas.js")) {
                 String file = route.isEmpty() ? "setup.html" : route.substring(1);
                 try (InputStream asset = activity.getAssets().open(file)) {
@@ -137,13 +143,14 @@ final class SetupServer extends Thread implements Closeable {
         }
         boolean preview = route.equals("/vista");
         boolean config = preview || route.equals("/config");
-        if (!"POST".equals(request[0]) || !(config || route.equals("/conectar"))) {
+        boolean plano = route.equals("/plano");
+        if (!"POST".equals(request[0]) || !(config || plano || route.equals("/conectar"))) {
             send(out, "404 Not Found", "");
             return;
         }
-        String type = config ? "application/json" : "application/x-www-form-urlencoded";
-        String error = config ? activity.getString(R.string.save_failed) : activity.getString(R.string.check_connection);
-        int limit = config ? 32768 : 8192;
+        String type = config || plano ? "application/json" : "application/x-www-form-urlencoded";
+        String error = config || plano ? activity.getString(R.string.save_failed) : activity.getString(R.string.check_connection);
+        int limit = plano ? 8 * 1024 * 1024 : config ? 32768 : 8192;
         int length = -1;
         boolean encoded = false;
         for (int i = 1; i < lines.length; i++) {
@@ -171,8 +178,28 @@ final class SetupServer extends Thread implements Closeable {
         byte[] body = new byte[length];
         in.readFully(body);
         String value = new String(body, UTF_8);
-        String failure = config ? useConfig(value, !preview) : connect(value);
+        String failure = plano ? usePlano(value) : config ? useConfig(value, !preview) : connect(value);
         reply(out, failure == null ? "200 OK" : "400 Bad Request", failure);
+    }
+
+    /** La página ya revisó el contenido y el salvapantallas lo vuelve a limpiar; aquí basta con que sea JSON. */
+    private synchronized String usePlano(String value) {
+        AtomicFile file = new AtomicFile(new File(activity.getFilesDir(), HouseView.PLANO));
+        FileOutputStream out = null;
+        try {
+            new JSONObject(value);
+            if (workers.isShutdown()) return activity.getString(R.string.save_failed);
+            synchronized (HouseView.class) { // no leerlo a medio escribir
+                out = file.startWrite();
+                out.write(value.getBytes(UTF_8));
+                file.finishWrite(out);
+            }
+            activity.closePreview(this); // la próxima vista lo lee de nuevo
+            return null;
+        } catch (IOException | JSONException invalid) {
+            if (out != null) file.failWrite(out);
+            return activity.getString(R.string.save_failed);
+        }
     }
 
     private synchronized String useConfig(String value, boolean save) {

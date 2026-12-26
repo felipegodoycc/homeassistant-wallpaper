@@ -57,6 +57,7 @@ function adornar(tema,v){
 }
 
 const LIENZOS={
+plano:()=>({fondo:'#000',escena:''}), // las imágenes van en #plano, para no rehacerlas con cada cambio
 analogico(v){
  const X=v.flip?1430:490,Y=540,h=v.ahora.getHours()%12+v.ahora.getMinutes()/60,m=v.ahora.getMinutes(),crema='#f3dcb4';
  const horas=Array.from({length:12},(_,i)=>{const[a,b]=polar(X,Y,272,(i+1)*30);return`<text x="${a}" y="${b+23}">${i+1}</text>`}).join('');

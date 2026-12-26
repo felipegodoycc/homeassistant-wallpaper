@@ -170,6 +170,7 @@ Keys and values are in Spanish. Everything is optional.
 | `doce` | `true` for the 12-hour clock |
 | `tema` | `orbita`, `pixel`, `tinta`, `analogico`, `cordillera`, `constelacion`, `acuario`, `neon`, `cuarzo`. Without it, Sky |
 | `plantilla` | Sky's layout: `ligera` (large clock, 3 rooms, no device list), `normal` (3 rooms, 8 devices) or `densa` (6 rooms, 15 devices). Ignored by the other themes |
+| `plano` | Only for the My home theme (`plano`): which devices each point of the floor plan shows, such as `{"living":["sensor.temperature","sensor.humidity"]}`. The plan itself is a separate file: see [floor-plan.md](floor-plan.md) |
 | `rotar` | `false` to stop taking turns with what does not fit |
 | `dia` | Day brightness, from 30 to 100. Without it, 80 |
 | `noche` | Night brightness, from 15 to 60. Without it, 38. It is never higher than `dia` |
