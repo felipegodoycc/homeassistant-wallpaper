@@ -31,9 +31,11 @@ $('tCasa').textContent=t('Open description','Abrir descripción');$('tEscaneo').
 // ---- Revisión: mensajes que dicen qué corregir.
 const num=(l,n)=>Array.isArray(l)&&l.length===n&&l.every(Number.isFinite),lista=x=>Array.isArray(x)?x:[],rects=z=>Array.isArray(z.en?.[0])?z.en:[z.en];
 // La descripción se escribe en inglés; aquí adentro los campos siguen en español.
-const CAMPOS=new Map(Object.entries({view:'vista',turn:'giro',tilt:'altura',zoom:'acercar',cut:'corte',scan:'escaneo',remove:'quitar',rooms:'piezas',walls:'muros',furniture:'muebles',lights:'luces',devices:'equipos',name:'nombre',area:'en',at:'en',floor:'piso',window:'ventana',label:'ficha',from:'de',to:'a',height:'alto',thickness:'grueso',base:'desde',round:'redondo',shape:'forma',room:'pieza',end:'hasta',tint:'tinte',strength:'fuerza',reach:'alcance',glow:'brillo',item:'mueble',figure:'silueta',daylight:'natural'}));
+const CAMPOS=new Map(Object.entries({view:'vista',turn:'giro',tilt:'altura',zoom:'acercar',cut:'corte',scan:'escaneo',remove:'quitar',clean:'limpio',rooms:'piezas',walls:'muros',furniture:'muebles',lights:'luces',devices:'equipos',name:'nombre',area:'en',at:'en',floor:'piso',window:'ventana',label:'ficha',from:'de',to:'a',height:'alto',thickness:'grueso',base:'desde',round:'redondo',shape:'forma',room:'pieza',end:'hasta',tint:'tinte',strength:'fuerza',reach:'alcance',glow:'brillo',item:'mueble',figure:'silueta',daylight:'natural'}));
 const CASTELLANO=new Map([...CAMPOS].map(([en,cast])=>[cast,en]));
 const traducir=x=>Array.isArray(x)?x.map(traducir):x&&typeof x==='object'?Object.fromEntries(Object.entries(x).map(([k,v])=>[CAMPOS.get(k)??k,traducir(v)])):x;
+// Las partes de un modelo limpio que llevan ese nombre.
+const partes=id=>{const l=[];escaneo?.traverse(o=>{if(o.isMesh&&o.userData.part===id)l.push(o)});return l};
 function revisar(c){
  const e=[],di=(donde,en,cast)=>e.push(`${donde}: ${t(en,cast)}`);
  if(!c||typeof c!=='object'||Array.isArray(c))return[t('The description must be a JSON object.','La descripción debe ser un objeto JSON.')];
@@ -50,7 +52,7 @@ function revisar(c){
   if(!num(q.en,3))di(q.id,'"at" must be [x, y, height].','"at" debe ser [x, y, altura].');
   if(q.hasta&&!num(q.hasta,3))di(q.id,'"end" must be [x, y, height].','"end" debe ser [x, y, altura].');
   for(const z of[q.pieza].flat())if(!nombres.has(z))di(q.id,`there is no room "${z}".`,`no existe la pieza "${z}".`);
-  if(q.mueble&&!muebles.some(m=>m.id===q.mueble))di(q.id,`there is no furniture "${q.mueble}".`,`no existe el mueble "${q.mueble}".`);
+  if(q.mueble&&!muebles.some(m=>m.id===q.mueble)&&!(c.escaneo?.limpio&&partes(q.mueble).length))di(q.id,`there is no furniture "${q.mueble}".`,`no existe el mueble "${q.mueble}".`);
  }
  for(const q of lista(c.equipos))if(Array.isArray(q.pieza))di(q.id,'"room" must be one room.','"room" debe ser una sola pieza.');
  for(const x of[...piezas.map(p=>[p.id,p.piso]),...lista(c.muros).map((m,i)=>[`walls[${i}]`,m.color]),...muebles.map((m,i)=>[`furniture[${i}]`,m.color]),...puntos.flatMap(q=>[[q.id,q.color],[q.id,q.brillo]])])if(x[1]!==undefined&&!COLOR.test(x[1]))di(x[0],'colors look like "#ffbe73".','los colores se escriben "#ffbe73".');
@@ -60,12 +62,12 @@ function revisar(c){
 
 // ---- Luz. x e y son las del plano visto desde arriba; en three.js la altura es Y y el fondo es Z.
 const llena=(n,f)=>Array.from({length:n},f);
-const U={base:{value:new T.Vector3()},rect:{value:llena(MAX_RECT,()=>new T.Vector4())},deRect:{value:new Float32Array(MAX_RECT)},nRect:{value:0},ventana:{value:new Float32Array(8)},enPieza:{value:new Float32Array(8)},la:{value:new T.Vector3()},lb:{value:new T.Vector3()},lcol:{value:new T.Color()},fuerza:{value:0},alcance:{value:2},corte:{value:1.4},qa:{value:llena(MAX_QUITAR,()=>new T.Vector3())},qb:{value:llena(MAX_QUITAR,()=>new T.Vector3())},nQuitar:{value:0},recorta:{value:0}};
+const U={base:{value:new T.Vector3()},rect:{value:llena(MAX_RECT,()=>new T.Vector4())},deRect:{value:new Float32Array(MAX_RECT)},nRect:{value:0},ventana:{value:new Float32Array(8)},enPieza:{value:new Float32Array(8)},la:{value:new T.Vector3()},lb:{value:new T.Vector3()},lcol:{value:new T.Color()},fuerza:{value:0},alcance:{value:2},corte:{value:1.4},qa:{value:llena(MAX_QUITAR,()=>new T.Vector3())},qb:{value:llena(MAX_QUITAR,()=>new T.Vector3())},nQuitar:{value:0},recorta:{value:0},limpio:{value:0}};
 const VERTICE='varying vec3 w,n;varying vec2 u;void main(){u=uv;n=mat3(modelMatrix)*normal;w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}';
-const LUZ=`uniform vec3 base,la,lb,lcol;uniform vec4 rect[${MAX_RECT}];uniform float deRect[${MAX_RECT}],ventana[8],enPieza[8],fuerza,alcance;uniform int nRect;varying vec3 w,n;varying vec2 u;
+const LUZ=`uniform vec3 base,la,lb,lcol;uniform vec4 rect[${MAX_RECT}];uniform float deRect[${MAX_RECT}],ventana[8],enPieza[8],fuerza,alcance,limpio;uniform int nRect;varying vec3 w,n;varying vec2 u;
 int pieza(vec3 p){for(int i=0;i<nRect;i++){vec4 r=rect[i];if(p.x>=r.x&&p.x<=r.z&&p.z>=r.y&&p.z<=r.w)return int(deRect[i]);}return -1;}
 vec3 ilum(vec3 N,float plano){
- int p=pieza(w+N*.12);vec3 l=base;if(p<0)return l;
+ int p=pieza(w+N*.12);if(p<0&&limpio>.5)p=pieza(w);vec3 l=base;if(p<0)return l;
  if(ventana[p]<.5)l=min(l,vec3(.06,.07,.1)); // sin ventana siempre está oscura
  if(fuerza>0.&&enPieza[p]>.5){
   vec3 d=lb-la,q=la+d*clamp(dot(w-la,d)/max(dot(d,d),1e-6),0.,1.),h=q-w;float r=length(h),lejos=length(h.xz)/alcance;
@@ -76,15 +78,21 @@ vec3 ilum(vec3 N,float plano){
 }`;
 const FIN='\n#include <colorspace_fragment>\n}';
 const pintura=(color,propio={value:new T.Color(0)})=>new T.ShaderMaterial({uniforms:{...U,col:{value:new T.Color(color)},propio},vertexShader:VERTICE,side:T.DoubleSide,fragmentShader:`uniform vec3 col,propio;${LUZ}void main(){vec3 N=normalize(n);float s=.66+.34*max(dot(N,normalize(vec3(.35,.85,.55))),0.);gl_FragColor=vec4(col*s*ilum(N,0.)+propio*s,1.);${FIN}`});
-const piel=m=>new T.ShaderMaterial({uniforms:{...U,map:{value:m.map},hay:{value:m.map?1:0},col:{value:m.color??new T.Color(1,1,1)}},vertexShader:VERTICE,side:T.DoubleSide,fragmentShader:`uniform sampler2D map;uniform vec3 col;uniform float hay,corte,recorta;uniform vec3 qa[${MAX_QUITAR}],qb[${MAX_QUITAR}];uniform int nQuitar;${LUZ}
+const piel=m=>new T.ShaderMaterial({transparent:m.transparent,depthWrite:!m.transparent,uniforms:{...U,propio:{value:new T.Color(0)},rep:{value:m.map?.matrix??new T.Matrix3()},op:{value:m.opacity??1},map:{value:m.map},hay:{value:m.map?1:0},col:{value:m.color??new T.Color(1,1,1)}},vertexShader:VERTICE,side:T.DoubleSide,fragmentShader:`uniform sampler2D map;uniform mat3 rep;uniform float op;uniform vec3 col,propio;uniform float hay,corte,recorta;uniform vec3 qa[${MAX_QUITAR}],qb[${MAX_QUITAR}];uniform int nQuitar;${LUZ}
 void main(){if(w.y>corte)discard;if(recorta>.5){bool d=false;for(int i=0;i<nRect;i++){vec4 r=rect[i];if(w.x>r.x-.2&&w.x<r.z+.2&&w.z>r.y-.2&&w.z<r.w+.2)d=true;}if(!d)discard;} // lo que quedó fuera de las piezas
 for(int i=0;i<nQuitar;i++)if(all(greaterThan(w,qa[i]))&&all(lessThan(w,qb[i])))discard;
-vec3 c=col;if(hay>.5)c*=texture2D(map,u).rgb;gl_FragColor=vec4(c*ilum(vec3(0.),1.),1.);${FIN}`});
+vec3 c=col;if(hay>.5)c*=texture2D(map,(rep*vec3(u,1.)).xy).rgb;
+if(limpio>.5){vec3 N=normalize(n);if(!gl_FrontFacing)N=-N;float s=.66+.34*max(dot(N,normalize(vec3(.35,.85,.55))),0.);gl_FragColor=vec4(c*s*ilum(N,0.)+propio*s*(.3+.7*c),op);}else gl_FragColor=vec4(c*ilum(vec3(0.),1.),1.);${FIN}`});
 
 // ---- Modelo
 const R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(2);R.setSize(ANCHO,ALTO);
 let casa=null,escaneo=null,escena=null,brillos=Object.create(null),camara=null,arriba=null,marco=null,cache=Object.create(null),vista='final',noche=false;const prendidos=new Set();
 const v3=([x,y,z])=>new T.Vector3(x,z,y);
+// Un muro exterior que queda entre la casa y quien mira se baja, para ver adentro.
+function tapa({de:[x,y],a:[X,Y]}){
+ const l=Math.hypot(X-x,Y-y)||1,n=[(Y-y)/l,(x-X)/l],g=(casa.vista?.giro??45)*Math.PI/180,dentro=s=>[.1,.3,.5,.7,.9].some(k=>casa.piezas.some(p=>rects(p).some(([a,b,w,f])=>{const u=x+(X-x)*k+n[0]*s*.25,v=y+(Y-y)*k+n[1]*s*.25;return u>a&&u<a+w&&v>b&&v<b+f})));
+ const a=dentro(1),b=dentro(-1);return a!==b&&(a?-1:1)*(n[0]*Math.sin(g)+n[1]*Math.cos(g))>.05;
+}
 function armar(){
  escena?.traverse(o=>{if(o.isMesh&&!o.userData.escaneo){o.geometry.dispose();o.material.dispose()}});
  escena=new T.Scene();brillos=Object.create(null);cache=Object.create(null);
@@ -92,23 +100,24 @@ function armar(){
  const corte=U.corte.value=casa.corte??1.4,todos=casa.piezas.flatMap((p,i)=>rects(p).map(r=>[r,i]));
  U.nRect.value=todos.length;todos.forEach(([[x,y,a,f],i],k)=>{U.rect.value[k].set(x,y,x+a,y+f);U.deRect.value[k]=i});
  casa.piezas.forEach((p,i)=>U.ventana.value[i]=p.ventana===false?0:1);
- for(const[[x,y,a,f],i]of todos)pon(new T.BoxGeometry(a,.12,f),x+a/2,escaneo?-.1:-.06,y+f/2,casa.piezas[i].piso??'#b7a58c'); // bajo un escaneo tapa sus agujeros
- for(const m of lista(casa.muros)){const[x,y]=m.de,[X,Y]=m.a,h=Math.min(m.alto??corte,corte),l=Math.hypot(X-x,Y-y),g=m.grueso??.1,k=pon(new T.BoxGeometry(l+g,h+.12,g),(x+X)/2,h/2-.06,(y+Y)/2,m.color??'#c9c5bd');k.rotation.y=-Math.atan2(Y-y,X-x)}
+ for(const[[x,y,a,f],i]of todos)pon(new T.BoxGeometry(a,.12,f),x+a/2,escaneo&&!casa.escaneo?.limpio?-.1:-.06,y+f/2,casa.piezas[i].piso??'#b7a58c'); // bajo un escaneo tapa sus agujeros
+ for(const m of lista(casa.muros)){const[x,y]=m.de,[X,Y]=m.a,h=casa.escaneo?.limpio&&tapa(m)?Math.min(m.alto??.12,.12):Math.min(m.alto??corte,corte),l=Math.hypot(X-x,Y-y),g=m.grueso??.1,k=pon(new T.BoxGeometry(l+g,h+.12,g),(x+X)/2,h/2-.06,(y+Y)/2,m.color??'#c9c5bd');k.rotation.y=-Math.atan2(Y-y,X-x)}
  const muebles=Object.create(null);
  for(const m of lista(casa.muebles)){const[x,y,a,f]=m.en,h=m.alto,d=m.desde??0,r=Math.min(m.redondo??0,a/2,f/2,h/2)*.99,propio={value:new T.Color(0)};
   const G=m.forma==='cylinder'?new T.CylinderGeometry(.5,.5,h,40).scale(a,1,f):r>0?new RoundedBoxGeometry(a,h,f,5,r):new T.BoxGeometry(a,h,f);
-  const k=pon(G,x+a/2,d+h/2,y+f/2,m.color??'#b9a78e',propio);if(m.id)muebles[m.id]={propio,k}}
+  const k=pon(G,x+a/2,d+h/2,y+f/2,m.color??'#b9a78e',propio);if(m.id)muebles[m.id]=propio}
+ const propiosDe=id=>muebles[id]?[muebles[id]]:id?partes(id).map(o=>o.material.uniforms.propio):[];
  for(const q of lista(casa.equipos)){ // lo que brilla cuando funciona; solo se ve en su capa
   if(!q.brillo&&!q.silueta)continue;
-  const c=q.brillo??'#9fe6ff',b=brillos[q.id]={color:new T.Color(c),piezas:[],mueble:muebles[q.mueble]},luce=(G,x,y,z)=>{const k=new T.Mesh(G,new T.MeshBasicMaterial({color:c,side:T.DoubleSide}));k.position.set(x,y,z);k.visible=false;escena.add(k);b.piezas.push(k)},p=v3(q.en);
+  const c=q.brillo??'#9fe6ff',b=brillos[q.id]={color:new T.Color(c),piezas:[],propios:propiosDe(q.mueble)},luce=(G,x,y,z)=>{const k=new T.Mesh(G,new T.MeshBasicMaterial({color:c,side:T.DoubleSide}));k.position.set(x,y,z);k.visible=false;escena.add(k);b.piezas.push(k)},p=v3(q.en);
   if(q.silueta){luce(new T.CapsuleGeometry(.15,.62,8,24),p.x,p.y+.62,p.z);luce(new T.SphereGeometry(.135,24,16),p.x,p.y+1.27,p.z);luce(new T.RingGeometry(.27,.31,48).rotateX(-Math.PI/2),p.x,p.y+.02,p.z)}
-  else if(!b.mueble)luce(new T.SphereGeometry(.09,24,16),p.x,p.y,p.z);
+  else if(!b.propios.length)luce(new T.SphereGeometry(.09,24,16),p.x,p.y,p.z);
  }
  if(escaneo){
-  const e=casa.escaneo??{},q=lista(e.quitar);U.nQuitar.value=q.length;
+  const e=casa.escaneo??{},q=lista(e.quitar);U.nQuitar.value=q.length;U.limpio.value=e.limpio?1:0;
   q.forEach(({en:[x,y,a,f],z=[-9,99]},i)=>{U.qa.value[i].set(x,z[0],y);U.qb.value[i].set(x+a,z[1],y+f)});
   escaneo.rotation.y=(e.giro??0)*Math.PI/180;escaneo.position.set(0,0,0);escaneo.updateMatrixWorld(true);
-  const[x,y,z]=orilla(escaneo);escaneo.position.set((e.x??0)-x,(e.z??0)-z,(e.y??0)-y);escena.add(escaneo);
+  const[x,y,z]=e.limpio?[0,0,0]:orilla(escaneo);escaneo.position.set((e.x??0)-x,(e.z??0)-z,(e.y??0)-y);escena.add(escaneo);
  }
  escena.updateMatrixWorld(true);encuadrar();
 }
@@ -137,12 +146,13 @@ const alcanceDe=q=>q.alcance??Math.min(3.2,Math.max(1.3,.62*Math.max(...[q.pieza
 function capa(id,cam=camara){
  if(cam===camara&&cache[id])return cache[id];
  const fondo=id===DIA||id===NOCHE,luz=lista(casa.luces).find(q=>q.id===id),b=brillos[id],q=luz??lista(casa.equipos).find(x=>x.id===id);
- U.base.value.set(...id===DIA?[.8,.82,.87]:id===NOCHE?[.075,.095,.18]:[0,0,0]);U.fuerza.value=0;U.recorta.value=cam===camara?1:0;
- if(!fondo){const zonas=[q.pieza].flat();casa.piezas.forEach((p,i)=>U.enPieza.value[i]=zonas.includes(p.id)?1:0);U.la.value.copy(v3(q.en));U.lb.value.copy(v3(q.hasta??q.en));if(q.silueta){U.la.value.y+=.7;U.lb.value.y+=.7}
+ U.base.value.set(...id===DIA?[.8,.82,.87]:id===NOCHE?[.075,.095,.18]:[0,0,0]);U.fuerza.value=0;U.recorta.value=cam===camara&&!casa.escaneo?.limpio?1:0;
+ if(!fondo){const zonas=luz?[q.pieza].flat():[q.pieza,...lista(casa.luces).filter(l=>Array.isArray(l.pieza)&&l.pieza.includes(q.pieza)).flatMap(l=>l.pieza)]; // piezas con una luz común están abiertas entre sí
+  casa.piezas.forEach((p,i)=>U.enPieza.value[i]=zonas.includes(p.id)?1:0);U.la.value.copy(v3(q.en));U.lb.value.copy(v3(q.hasta??q.en));if(q.silueta){U.la.value.y+=.7;U.lb.value.y+=.7}
   U.lcol.value.set(luz?luz.tinte?'#ffffff':luz.color??'#ffbe73':b.color);U.fuerza.value=luz?luz.fuerza??1:.35;U.alcance.value=luz?alcanceDe(luz):.8}
- if(b){for(const k of b.piezas)k.visible=true;b.mueble?.propio.value.copy(b.color).multiplyScalar(.6)}
+ if(b){for(const k of b.piezas)k.visible=true;for(const x of b.propios)x.value.copy(b.color).multiplyScalar(.6)}
  R.render(escena,cam);
- if(b){for(const k of b.piezas)k.visible=false;b.mueble?.propio.value.set(0)}
+ if(b){for(const k of b.piezas)k.visible=false;for(const x of b.propios)x.value.set(0)}
  const c=document.createElement('canvas');c.width=ANCHO;c.height=ALTO;const g=c.getContext('2d');if(!fondo){g.fillStyle='#000';g.fillRect(0,0,ANCHO,ALTO)}
  g.imageSmoothingQuality='high';g.drawImage(R.domElement,0,0,ANCHO,ALTO);
  return cam===camara?cache[id]=c:c;

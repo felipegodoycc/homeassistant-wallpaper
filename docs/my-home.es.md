@@ -137,6 +137,7 @@ Los nombres de los campos van en inglés. Solo `rooms` es obligatorio. Las dista
 | `cut` | Altura a la que se cortan los muros y el escaneo (1.4) |
 | `scan.turn` | Grados para girar el escaneo. Después, su esquina y su piso se ubican solos en 0 |
 | `scan.x`, `.y`, `.z` | Mueve el escaneo desde ahí |
+| `scan.clean` | `true` si el GLB es un modelo hecho por ti y no un escaneo: se ubica tal cual, en metros, con su propio sombreado y vidrios transparentes, y los muros exteriores de adelante se bajan. Una malla con `part` en sus `extras` de glTF puede brillar: usa ese nombre en `item` |
 | `scan.remove` | Hasta 60 zonas para borrar del escaneo: `area` y, si quieres, `z: [desde, hasta]` |
 
 **`rooms`**, de 1 a 8:
@@ -166,7 +167,7 @@ Los nombres de los campos van en inglés. Solo `rooms` es obligatorio. Las dista
 | `tint` | Luces | `true` si cambia de color: la tele usa el que informa Home Assistant |
 | `strength`, `reach` | Luces | Intensidad (1) y alcance en metros (automático) |
 | `glow` | Equipos | El color con que brilla mientras está encendido o tiene un aviso |
-| `item` | Equipos | El `id` del mueble que brilla. Sin esto, una esfera pequeña |
+| `item` | Equipos | El `id` del mueble que brilla, o el nombre de una parte de un modelo limpio. Sin esto, una esfera pequeña |
 | `figure` | Equipos | `true` para mostrar una figura mientras un sensor de presencia detecta a alguien |
 | `daylight` | Equipos | `true` para el sensor de luz que mide la luz del día |
 

@@ -215,6 +215,7 @@ Only `rooms` is required. Distances are in meters, and colors are written like `
 | `cut` | Height where walls and scan are cut (1.4) |
 | `scan.turn` | Degrees to turn the scan. Its corner and floor are then placed at 0 automatically |
 | `scan.x`, `.y`, `.z` | Moves the scan from there |
+| `scan.clean` | `true` if the GLB is a model you made, not a scan: it is placed as it is, in meters, with its own shading and see-through glass, and the outer walls in front are lowered. A mesh with `part` in its glTF `extras` can glow: use that name as `item` |
 | `scan.remove` | Up to 60 areas to erase from the scan: `area` and, optionally, `z: [from, to]` |
 
 **`rooms`**, 1 to 8 rooms:
@@ -244,7 +245,7 @@ Only `rooms` is required. Distances are in meters, and colors are written like `
 | `tint` | Lights | `true` if it changes color: the TV uses the one Home Assistant reports |
 | `strength`, `reach` | Lights | Strength (1) and reach in meters (automatic) |
 | `glow` | Devices | The color it glows with while it is on or has an alert |
-| `item` | Devices | The `id` of the furniture that glows. Without it, a small sphere |
+| `item` | Devices | The `id` of the furniture that glows, or the name of a part of a clean model. Without it, a small sphere |
 | `figure` | Devices | `true` to show a figure while a presence sensor detects someone |
 | `daylight` | Devices | `true` for the light sensor that measures daylight |
 
