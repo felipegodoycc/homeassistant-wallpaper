@@ -49,9 +49,41 @@ You do not need to know 3D design, and nothing is uploaded. The [step-by-step gu
 
 All images show a made-up home.
 
-## Install
+## Requirements
 
-You need a TV or streaming device with Android 11 or later, Home Assistant, and a computer on the same network with [ADB](https://developer.android.com/tools/releases/platform-tools). There is no prebuilt APK yet, so you also need JDK 21 and the Android SDK.
+### To use it
+
+- **A TV or streaming device with Google TV or Android TV**, Android 11 or later. Only one model has been [tested](#tested-on).
+- **Home Assistant already running, with your devices added to it.** The app does not find or add devices: it shows the entities Home Assistant already has, such as temperature sensors, lights, doors or a weather entity. A few are enough to start.
+- **A Home Assistant administrator account**, only to create the TV's user.
+- **A phone** to scan the QR code and choose what the TV shows.
+- **The same local network** for the TV, the phone and the computer. The TV must also be able to reach Home Assistant.
+
+### To build it and send it to the TV
+
+There is no APK to download yet, so you build it once on a computer with Windows, macOS or Linux:
+
+| You need | What for |
+|---|---|
+| [Git](https://git-scm.com/downloads) | Download the project. You can also download it as a ZIP from GitHub |
+| [JDK 21](https://adoptium.net/temurin/releases/?version=21) | Build the app |
+| Android SDK: Platform 36 and Build-Tools 36 | Build the app. The easiest way is to install [Android Studio](https://developer.android.com/studio) and add them in its SDK Manager. The [command-line tools](https://developer.android.com/studio#command-line-tools-only) are enough too |
+| [ADB](https://developer.android.com/tools/releases/platform-tools) (Platform-Tools) | Send the app to the TV and activate it. It is part of the Android SDK |
+| Developer options and Wireless debugging on the TV | Let the computer install the app. [Step 2](#2-connect-to-the-tv) shows how to turn them on |
+| Internet and about 1 GB free | The first build downloads Gradle and the libraries. You do not need to install Gradle |
+
+With the command-line tools, this installs the SDK packages:
+
+```sh
+sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+```
+
+### Optional
+
+- For the **My home** theme: Chrome, Edge or Firefox on the computer, and the measurements of your home or a 3D scan. See [Your own home](#your-own-home).
+- To install it with help: an AI assistant that runs on your computer.
+
+## Install
 
 There are two ways to do it: with an AI assistant, or by hand with the steps below.
 
@@ -77,8 +109,10 @@ It can also help later: **"Help me make the floor plan of my home"**, **"Help me
 git clone https://github.com/felipegodoycc/homeassistant-wallpaper.git
 cd homeassistant-wallpaper
 export ANDROID_HOME=~/Android/Sdk   # your SDK path
-./gradlew assembleDebug
+./gradlew assembleDebug             # on Windows: gradlew.bat assembleDebug
 ```
+
+The APK is created in `app/build/outputs/apk/debug/app-debug.apk`.
 
 #### 2. Connect to the TV
 

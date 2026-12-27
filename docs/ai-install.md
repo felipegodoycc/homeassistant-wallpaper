@@ -45,14 +45,14 @@ Then tell them in a few lines what will happen: prepare the computer, connect to
 
 - What TV or device is it, and which Android version does it have? It needs Android 11 or later. Only a Chromecast with Google TV 4K on Android 14 has been tested: say so if theirs is different.
 - What is the TV's IP address?
-- Is Home Assistant running, and can they create users in it?
+- Is Home Assistant running with their devices already added, and can they create users in it? The app only shows entities that already exist there.
 
 ### 2. Check the computer and build
 
 ```sh
 adb version
 java -version          # 21
-ls "$ANDROID_HOME"     # the Android SDK
+ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools"     # android-36 and 36.0.0
 ```
 
 Offer to install what is missing, following the official instructions for their system. Then, in the repository folder (on Windows, use `gradlew.bat`):

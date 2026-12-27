@@ -49,9 +49,41 @@ No necesitas saber diseño 3D, y no se sube nada. La [guía paso a paso](docs/my
 
 Todas las imágenes muestran una casa inventada.
 
-## Instalar
+## Requisitos
 
-Necesitas una tele o un reproductor con Android 11 o posterior, Home Assistant y un computador en la misma red con [ADB](https://developer.android.com/tools/releases/platform-tools). Todavía no hay un APK listo para descargar, así que también necesitas JDK 21 y el SDK de Android.
+### Para usarlo
+
+- **Una tele o un reproductor con Google TV o Android TV**, Android 11 o posterior. Solo un modelo está [probado](#campo-de-pruebas).
+- **Home Assistant funcionando, con tus dispositivos ya agregados.** La app no busca ni agrega dispositivos: muestra las entidades que Home Assistant ya tiene, como sensores de temperatura, luces, puertas o una entidad de clima. Con unas pocas basta para empezar.
+- **Una cuenta de administrador de Home Assistant**, solo para crear el usuario de la tele.
+- **Un teléfono** para escanear el QR y elegir qué muestra la tele.
+- **La misma red local** para la tele, el teléfono y el computador. La tele también debe poder llegar a Home Assistant.
+
+### Para compilarlo y enviarlo a la tele
+
+Todavía no hay un APK para descargar, así que se compila una vez en un computador con Windows, macOS o Linux:
+
+| Necesitas | Para qué |
+|---|---|
+| [Git](https://git-scm.com/downloads) | Descargar el proyecto. También puedes bajarlo como ZIP desde GitHub |
+| [JDK 21](https://adoptium.net/temurin/releases/?version=21) | Compilar la app |
+| SDK de Android: Platform 36 y Build-Tools 36 | Compilar la app. Lo más fácil es instalar [Android Studio](https://developer.android.com/studio) y agregarlos en su SDK Manager. También bastan las [herramientas de línea de comandos](https://developer.android.com/studio#command-line-tools-only) |
+| [ADB](https://developer.android.com/tools/releases/platform-tools) (Platform-Tools) | Enviar la app a la tele y activarla. Es parte del SDK de Android |
+| Opciones para desarrolladores y Depuración inalámbrica en la tele | Permitir que el computador instale la app. El [paso 2](#2-conectarse-a-la-tele) explica cómo activarlas |
+| Internet y cerca de 1 GB libre | La primera compilación descarga Gradle y las bibliotecas. No hace falta instalar Gradle |
+
+Con las herramientas de línea de comandos, esto instala los paquetes del SDK:
+
+```sh
+sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+```
+
+### Opcional
+
+- Para el tema **Mi casa**: Chrome, Edge o Firefox en el computador, y las medidas de tu casa o un escaneo 3D. Mira [Tu propia casa](#tu-propia-casa).
+- Para instalarlo con ayuda: un asistente de IA que funcione en tu computador.
+
+## Instalar
 
 Hay dos formas de hacerlo: con un asistente de IA o a mano, con los pasos de más abajo.
 
@@ -77,8 +109,10 @@ También sirve después: **«Ayúdame a hacer el plano de mi casa»**, **«Ayúd
 git clone https://github.com/felipegodoycc/homeassistant-wallpaper.git
 cd homeassistant-wallpaper
 export ANDROID_HOME=~/Android/Sdk   # la ruta de tu SDK
-./gradlew assembleDebug
+./gradlew assembleDebug             # en Windows: gradlew.bat assembleDebug
 ```
+
+El APK queda en `app/build/outputs/apk/debug/app-debug.apk`.
 
 #### 2. Conectarse a la tele
 
