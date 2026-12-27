@@ -60,6 +60,7 @@ Haz clic en la imagen para leer la posición de cualquier lugar. El resultado ca
 - Si está torcido, gíralo con `"scan": { "turn": 12 }`, en grados.
 - Lo que queda fuera de las piezas se quita solo. Para el desorden de adentro, agrega zonas a `remove`: `"scan": { "remove": [{ "area": [1, 2, 0.6, 0.6], "z": [0.05, 1] }] }`. `z` indica desde qué altura hasta cuál.
 - Si un mueble quedó mal escaneado, quítalo así y dibuja uno simple en su lugar.
+- Si todo el escaneo se ve mal, haz un modelo limpio a partir de él: [clean-model.md](clean-model.md) (en inglés) explica cada paso, para ti o para tu asistente.
 
 ### 4. Agrega muros y muebles
 

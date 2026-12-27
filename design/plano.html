@@ -226,8 +226,8 @@ $('lienzo').onclick=e=>{ // las medidas del lugar que se toca
  const q=r.intersectObjects(escena.children).find(i=>i.object.visible&&i.point.y<=U.corte.value&&!(i.object.userData.escaneo&&vista!=='arriba'&&!U.rect.value.slice(0,U.nRect.value).some(r=>i.point.x>r.x-.2&&i.point.x<r.z+.2&&i.point.z>r.y-.2&&i.point.z<r.w+.2))&&!(i.object.userData.escaneo&&U.qa.value.slice(0,U.nQuitar.value).some((a,j)=>{const b=U.qb.value[j],p=i.point;return p.x>a.x&&p.x<b.x&&p.y>a.y&&p.y<b.y&&p.z>a.z&&p.z<b.z})));
  $('punto').textContent=q?`[${[q.point.x,q.point.z,Math.max(0,q.point.y)].map(v=>v.toFixed(2)).join(', ')}]  ${t('x, y, height','x, y, altura')}`:'';
 };
-// Para design/plano.js, que usa esta misma página sin ventana.
-window.plano={cargar:async(texto,glb)=>{if(glb)await abrirEscaneo(await(await fetch(glb)).arrayBuffer());$('texto').value=texto;actualizar();return $('guardar').disabled?[...$('avisos').children].map(x=>x.textContent):[]},hacer:()=>JSON.stringify(hacerPlano()),
+// Para design/plano.js y design/model.js, que usan esta misma página sin ventana.
+window.plano={T,escaneo:()=>escaneo,cargar:async(texto,glb)=>{if(glb)await abrirEscaneo(await(await fetch(glb)).arrayBuffer());$('texto').value=texto;actualizar();return $('guardar').disabled?[...$('avisos').children].map(x=>x.textContent):[]},hacer:()=>JSON.stringify(hacerPlano()),
  ver:(v,n,ids)=>{vista=v;noche=n;prendidos.clear();for(const id of ids==='todo'?[...lista(casa.luces),...lista(casa.equipos).filter(q=>brillos[q.id])].map(q=>q.id):ids)prendidos.add(id);dibujar();return $('lienzo').toDataURL('image/png')}};
 $('texto').value=JSON.stringify({view:{turn:45,tilt:48},cut:1.4,rooms:[{id:'living',name:t('Living room','Living'),area:[0,0,5,4]}],walls:[{from:[0,0],to:[5,0]},{from:[0,0],to:[0,4]}],furniture:[{area:[.3,1,.9,2],height:.8,color:'#4f7a72',round:.1}],lights:[{id:'living-light',name:t('Living room light','Luz del living'),room:'living',at:[2.5,2,2.2]}],devices:[{id:'living-temp',name:t('Living room','Living'),room:'living',at:[4,3,0]}]},null,1).replace(/\[\s+([^[\]{}]+?)\s+\]/g,(m,x)=>`[${x.replace(/\s+/g,' ')}]`);
 botones();actualizar();

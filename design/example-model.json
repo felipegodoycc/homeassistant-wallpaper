@@ -1,0 +1,23 @@
+{
+  "view": {"turn": 45, "tilt": 50},
+  "cut": 2.1,
+  "scan": {"clean": true},
+  "rooms": [
+    {"id": "living", "name": "Living room", "area": [0, 0, 4, 3]}
+  ],
+  "walls": [
+    {"from": [-0.05, 0], "to": [-0.05, 3], "height": 0.9},
+    {"from": [-0.05, -0.05], "to": [-0.05, 0.55]},
+    {"from": [-0.05, 2.45], "to": [-0.05, 3.05]},
+    {"from": [0, -0.05], "to": [4, -0.05]},
+    {"from": [4.05, 0], "to": [4.05, 3]},
+    {"from": [0, 3.05], "to": [4, 3.05]}
+  ],
+  "lights": [
+    {"id": "lamp", "name": "Lamp", "room": "living", "at": [0.45, 0.45, 0.8], "color": "#ffb366", "reach": 1.6}
+  ],
+  "devices": [
+    {"id": "washer", "name": "Washer", "room": "living", "at": [3.65, 0.65, 0.5], "item": "washer", "glow": "#7fd4ff"},
+    {"id": "window", "name": "Window", "room": "living", "at": [0, 1.5, 1.5], "item": "window", "glow": "#ffbd47"}
+  ]
+}

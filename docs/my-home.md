@@ -60,6 +60,7 @@ Click on the image to read the position of any place. The result changes as you 
 - If it is crooked, turn it with `"scan": { "turn": 12 }`, in degrees.
 - What is outside the rooms is removed by itself. For clutter inside them, add areas to `remove`: `"scan": { "remove": [{ "area": [1, 2, 0.6, 0.6], "z": [0.05, 1] }] }`. `z` is from what height to what height.
 - Where the scan has a bad piece of furniture, remove it like that and draw a simple one in its place.
+- If the whole scan looks bad, make a clean model from it: [clean-model.md](clean-model.md) has every step, for you or your assistant.
 
 ### 4. Add walls and furniture
 
@@ -164,6 +165,8 @@ It writes these files, or explains which field is wrong:
 | `floor-plan.json` | Load on the TV |
 
 With a scan, begin with one large room that covers everything, look at `above.png`, and place the real rooms over it. If the walls are not parallel to the grid, correct `scan.turn` before anything else, because it moves all the positions.
+
+If they want a clean model instead of the raw scan, or a home they can turn in Home Assistant, follow [clean-model.md](clean-model.md).
 
 #### 3. Correct it with the person
 
