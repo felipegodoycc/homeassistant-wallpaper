@@ -32,9 +32,11 @@ Tips for scanning: turn on all the lights, open the inner doors, pick things up 
 
 ### 2. Open the tool
 
-Download or clone this repository and open `design/plano.html` with your browser. You will see a text on the left, the **description**, and the result on the right.
+Open the **[floor plan tool](https://felipegodoycc.github.io/homeassistant-wallpaper/)**. Your scan and your description stay in your browser. You will see a text on the left, the **description**, and the result on the right.
 
-To start from a complete home, choose **Open description** and pick `design/example-home.json`. The home in the images above is that one.
+To start from a complete home, choose **See an example**. It is the home in the images above.
+
+The tool is the file `design/plano.html` of this repository. You can also download it and open it from your computer; then load `design/example-home.json` with **Open description**.
 
 If you have a scan, choose **Add a scan (.glb)**. You see it from above, with a grid in meters.
 
@@ -150,7 +152,7 @@ Copy `design/example-home.json` to the private folder as `home.json` and replace
 node design/plano.js PRIVATE_FOLDER/home.json [scan.glb] PRIVATE_FOLDER
 ```
 
-It needs Playwright with Chromium, and an internet connection for three.js. If Playwright is missing, offer to install it outside the repository. Without it, the person can open `design/plano.html`, load `home.json` there and tell you what they see.
+It needs Playwright with Chromium, and an internet connection for three.js. If Playwright is missing, offer to install it outside the repository. Without it, the person can open the [floor plan tool](https://felipegodoycc.github.io/homeassistant-wallpaper/), load `home.json` there and tell you what they see.
 
 It writes these files, or explains which field is wrong:
 

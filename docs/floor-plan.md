@@ -60,7 +60,7 @@ Devices that are not on the plan appear below the clock while they are on or hav
 
 ## How to make it
 
-`design/plano.html` makes this file from measurements or a scan: follow [my-home.md](my-home.md).
+The [floor plan tool](https://felipegodoycc.github.io/homeassistant-wallpaper/) makes this file from measurements or a scan: follow [my-home.md](my-home.md).
 
 Any other tool that gives you the same view several times also works: a 3D model, a floor plan app or a drawing. Export it once by day, once dark, and once for each light or glow with everything else black.
 

@@ -32,9 +32,11 @@ Para escanear: enciende todas las luces, abre las puertas interiores, recoge lo 
 
 ### 2. Abre la herramienta
 
-Descarga o clona este repositorio y abre `design/plano.html` con el navegador. A la izquierda verás un texto, la **descripción**, y a la derecha el resultado.
+Abre la **[herramienta del plano](https://felipegodoycc.github.io/homeassistant-wallpaper/)**. Tu escaneo y tu descripción quedan en tu navegador. A la izquierda verás un texto, la **descripción**, y a la derecha el resultado.
 
-Para partir de una casa completa, elige **Abrir descripción** y carga `design/example-home.json`. Es la casa de las imágenes de arriba.
+Para partir de una casa completa, elige **Ver un ejemplo**. Es la casa de las imágenes de arriba.
+
+La herramienta es el archivo `design/plano.html` de este repositorio. También puedes descargarlo y abrirlo desde tu computador; en ese caso, carga `design/example-home.json` con **Abrir descripción**.
 
 Si tienes un escaneo, elige **Agregar un escaneo (.glb)**. Lo verás desde arriba, con una cuadrícula en metros.
 

@@ -38,7 +38,7 @@ Con cualquier tema puedes elegir hasta 6 ambientes y 24 dispositivos. Lo que no 
 
 **Mi casa** necesita un plano de tu casa, que se hace una vez en un computador:
 
-1. Abre `design/plano.html` en el navegador. Describe tus piezas, luces y equipos en metros, o dibújalos sobre un escaneo 3D (GLB), por ejemplo hecho con [Scaniverse](https://nianticspatial.com/products/scaniverse).
+1. Abre la [herramienta del plano](https://felipegodoycc.github.io/homeassistant-wallpaper/) en el navegador de un computador. Describe tus piezas, luces y equipos en metros, o dibújalos sobre un escaneo 3D (GLB), por ejemplo hecho con [Scaniverse](https://nianticspatial.com/products/scaniverse).
 2. Guarda el archivo para la tele.
 3. Cárgalo desde la página del teléfono y elige los dispositivos de cada punto.
 

@@ -11,8 +11,8 @@ textarea{flex:1;min-height:200px;resize:none;background:#12151c;color:#d5dbe9;bo
 #avisos{max-height:22vh;overflow:auto;margin:0;padding:0;list-style:none}#avisos li{color:#ffd166}#avisos .bien{color:#8fe0a4}
 #derecha{display:flex;flex-direction:column;gap:12px;padding:16px;min-width:0;min-height:0}#lienzo{flex:1;min-height:0;width:100%;object-fit:contain;background:#000;border-radius:6px;cursor:crosshair}#punto{min-height:1.5em}
 </style>
-<section id="lado"><h1></h1><p id="intro"></p>
-<div class="fila"><label class="archivo"><span id="tCasa"></span><input type="file" id="casa" accept=".json,application/json"></label><label class="archivo"><span id="tEscaneo"></span><input type="file" id="escaneo" accept=".glb"></label><button id="bajar"></button></div>
+<section id="lado"><h1></h1><p id="intro"></p><p><a id="guia" target="_blank" rel="noreferrer"></a></p>
+<div class="fila"><label class="archivo"><span id="tCasa"></span><input type="file" id="casa" accept=".json,application/json"></label><label class="archivo"><span id="tEscaneo"></span><input type="file" id="escaneo" accept=".glb"></label><button id="ejemplo" hidden></button><button id="bajar"></button></div>
 <textarea id="texto" spellcheck="false"></textarea><ul id="avisos" aria-live="polite"></ul><button id="guardar" disabled></button></section>
 <section id="derecha"><div class="fila" id="vistas"></div><canvas id="lienzo" width="1220" height="1000"></canvas><p id="punto"></p><div class="fila" id="encender"></div></section>
 <script type="module">
@@ -24,6 +24,8 @@ document.documentElement.lang=es?'es':'en';
 const ANCHO=1220,ALTO=1000,FICHA=[300,250],MAX_RECT=32,MAX_QUITAR=60,COLOR=/^#[0-9a-f]{6}$/i;
 $('lado').querySelector('h1').textContent=t('Floor plan for My home','Plano para Mi casa');
 $('intro').textContent=t('Describe your home in meters, look at the result and save the file for the TV. Nothing is uploaded: everything stays in this browser.','Describe tu casa en metros, mira el resultado y guarda el archivo para la tele. No se sube nada: todo queda en este navegador.');
+$('guia').textContent=t('Step-by-step guide','Guía paso a paso');$('guia').href='https://github.com/felipegodoycc/homeassistant-wallpaper/blob/main/docs/my-home'+(es?'.es':'')+'.md';
+$('ejemplo').textContent=t('See an example','Ver un ejemplo');$('ejemplo').hidden=location.protocol==='file:'; // un archivo local no puede leer otro
 $('tCasa').textContent=t('Open description','Abrir descripción');$('tEscaneo').textContent=t('Add a scan (.glb)','Agregar un escaneo (.glb)');$('bajar').textContent=t('Save description','Guardar descripción');$('guardar').textContent=t('Save the file for the TV','Guardar el archivo para la tele');
 
 // ---- Revisión: mensajes que dicen qué corregir.
@@ -194,6 +196,10 @@ async function abrirEscaneo(datos){
 const bajar=(texto,nombre)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([texto],{type:'application/json'}));a.download=nombre;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 let espera;$('texto').oninput=()=>{onbeforeunload=e=>e.preventDefault();clearTimeout(espera);espera=setTimeout(actualizar,400)};
 $('casa').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f){$('texto').value=await f.text();actualizar()}};
+$('ejemplo').onclick=async()=>{
+ if(onbeforeunload&&!confirm(t('This replaces your description. Continue?','Esto reemplaza tu descripción. ¿Continuar?')))return;
+ try{const r=await fetch('example-home.json');if(!r.ok)throw new Error(r.status);$('texto').value=await r.text();actualizar()}catch(x){avisar([t('The example could not be opened: ','No se pudo abrir el ejemplo: ')+x.message])}
+};
 $('escaneo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;avisar([t('Opening the scan…','Abriendo el escaneo…')],true);try{await abrirEscaneo(await f.arrayBuffer());vista='arriba';actualizar();botones()}catch(x){avisar([t('The scan could not be opened: ','No se pudo abrir el escaneo: ')+x.message])}};
 $('bajar').onclick=()=>{bajar($('texto').value,'home.json');onbeforeunload=null};
 $('guardar').onclick=()=>{

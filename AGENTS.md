@@ -26,7 +26,7 @@ An Android `DreamService` that shows a local web page in a `WebView`. The page t
 | `assets/setup.html`, `setup.js` | The phone page |
 | `assets/idiomas.js` | Translations, dates and times |
 
-`design/plano.html` makes the floor plan file from a description in meters and an optional scan; `design/plano.js` runs the same page without a window.
+`design/plano.html` makes the floor plan file from a description in meters and an optional scan; `design/plano.js` runs the same page without a window. A push to `main` publishes it at https://felipegodoycc.github.io/homeassistant-wallpaper/
 
 Code, comments and JSON keys are in Spanish. Keep it that way so the code stays consistent. The exception is the home description for `design/plano.html`, which people write by hand: its fields are in English (`CAMPOS`).
 
