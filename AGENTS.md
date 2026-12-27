@@ -28,7 +28,7 @@ An Android `DreamService` that shows a local web page in a `WebView`. The page t
 
 `design/plano.html` makes the floor plan file from a description in meters and an optional scan; `design/plano.js` runs the same page without a window.
 
-Code, comments and JSON keys are in Spanish. Keep it that way so the code stays consistent.
+Code, comments and JSON keys are in Spanish. Keep it that way so the code stays consistent. The exception is the home description for `design/plano.html`, which people write by hand: its fields are in English (`CAMPOS`).
 
 ## Commands
 
@@ -36,7 +36,7 @@ Code, comments and JSON keys are in Spanish. Keep it that way so the code stays 
 node --test test/casa.test.js
 ANDROID_HOME=~/Android/Sdk ./gradlew assembleDebug lintDebug   # JDK 21
 node design/capturas.js                                         # images in docs/img, needs Playwright
-node design/plano.js design/casa-ejemplo.json OUTPUT_FOLDER     # after changing plano.html, needs Playwright
+node design/plano.js design/example-home.json OUTPUT_FOLDER     # after changing plano.html, needs Playwright
 ```
 
 Run the first two before proposing a change. If you change how something looks, regenerate the images and look at them in both languages.

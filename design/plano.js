@@ -1,8 +1,8 @@
 // Hace el plano de Mi casa sin abrir el navegador. Requiere Playwright. Guía: docs/my-home.md
-// node design/plano.js casa.json [escaneo.glb] [carpeta de salida]
+// node design/plano.js home.json [escaneo.glb] [carpeta de salida]
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),{limpiarPlano}=require('../app/src/main/assets/casa.js');
 const args=process.argv.slice(2),glb=args.find(a=>a.toLowerCase().endsWith('.glb')),[casa,salida='.']=args.filter(a=>a!==glb);
-if(!casa){console.error('Usage: node design/plano.js casa.json [scan.glb] [output folder]');process.exit(2)}
+if(!casa){console.error('Usage: node design/plano.js home.json [scan.glb] [output folder]');process.exit(2)}
 (async()=>{
  const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),p=await b.newPage({viewport:{width:1600,height:1000}});
  p.on('pageerror',e=>console.error(e.message));
@@ -14,10 +14,10 @@ if(!casa){console.error('Usage: node design/plano.js casa.json [scan.glb] [outpu
   if(errores.length)throw new Error(errores.join('\n'));
   fs.mkdirSync(salida,{recursive:true});
   const foto=async(nombre,...v)=>fs.writeFileSync(path.join(salida,nombre),Buffer.from((await p.evaluate(v=>window.plano.ver(...v),v)).split(',')[1],'base64'));
-  await foto('arriba.png','arriba',false,[]);await foto('dia.png','final',false,[]);await foto('noche.png','final',true,'todo');
+  await foto('above.png','arriba',false,[]);await foto('day.png','final',false,[]);await foto('night.png','final',true,'todo');
   const texto=await p.evaluate(()=>window.plano.hacer()),hecho=JSON.parse(texto),plano=limpiarPlano(hecho);
   if(!plano||plano.puntos.length!==hecho.puntos.length||plano.piezas.length!==hecho.piezas.length||texto.length>8e6)throw new Error('The app would not accept this plan.');
-  fs.writeFileSync(path.join(salida,'plano.json'),texto);
-  console.log(`plano.json: ${plano.piezas.length} rooms, ${plano.puntos.length} points, ${Math.round(texto.length/1024)} KB. Look at arriba.png, dia.png and noche.png.`);
+  fs.writeFileSync(path.join(salida,'floor-plan.json'),texto);
+  console.log(`floor-plan.json: ${plano.piezas.length} rooms, ${plano.puntos.length} points, ${Math.round(texto.length/1024)} KB. Look at above.png, day.png and night.png.`);
  }finally{await b.close()}
 })().catch(e=>{console.error(e.message);process.exit(1)});

@@ -28,27 +28,31 @@ $('tCasa').textContent=t('Open description','Abrir descripción');$('tEscaneo').
 
 // ---- Revisión: mensajes que dicen qué corregir.
 const num=(l,n)=>Array.isArray(l)&&l.length===n&&l.every(Number.isFinite),lista=x=>Array.isArray(x)?x:[],rects=z=>Array.isArray(z.en?.[0])?z.en:[z.en];
+// La descripción se escribe en inglés; aquí adentro los campos siguen en español.
+const CAMPOS=new Map(Object.entries({view:'vista',turn:'giro',tilt:'altura',zoom:'acercar',cut:'corte',scan:'escaneo',remove:'quitar',rooms:'piezas',walls:'muros',furniture:'muebles',lights:'luces',devices:'equipos',name:'nombre',area:'en',at:'en',floor:'piso',window:'ventana',label:'ficha',from:'de',to:'a',height:'alto',thickness:'grueso',base:'desde',round:'redondo',shape:'forma',room:'pieza',end:'hasta',tint:'tinte',strength:'fuerza',reach:'alcance',glow:'brillo',item:'mueble',figure:'silueta',daylight:'natural'}));
+const CASTELLANO=new Map([...CAMPOS].map(([en,cast])=>[cast,en]));
+const traducir=x=>Array.isArray(x)?x.map(traducir):x&&typeof x==='object'?Object.fromEntries(Object.entries(x).map(([k,v])=>[CAMPOS.get(k)??k,traducir(v)])):x;
 function revisar(c){
  const e=[],di=(donde,en,cast)=>e.push(`${donde}: ${t(en,cast)}`);
  if(!c||typeof c!=='object'||Array.isArray(c))return[t('The description must be a JSON object.','La descripción debe ser un objeto JSON.')];
- for(const k of['piezas','muros','muebles','luces','equipos'])if(c[k]!==undefined&&(!Array.isArray(c[k])||c[k].some(x=>!x||typeof x!=='object')))return[`${k}: ${t('must be a list of objects.','debe ser una lista de objetos.')}`];
+ for(const k of['piezas','muros','muebles','luces','equipos'])if(c[k]!==undefined&&(!Array.isArray(c[k])||c[k].some(x=>!x||typeof x!=='object')))return[`${CASTELLANO.get(k)}: ${t('must be a list of objects.','debe ser una lista de objetos.')}`];
  const piezas=lista(c.piezas),puntos=[...lista(c.luces),...lista(c.equipos)],muebles=lista(c.muebles),nombres=new Set(piezas.map(p=>p.id));
- if(!piezas.length||piezas.length>8)di('piezas','write 1 to 8 rooms.','escribe de 1 a 8 piezas.');
- if(puntos.length>60)di('luces, equipos','60 points at most.','60 puntos como máximo.');
+ if(!piezas.length||piezas.length>8)di('rooms','write 1 to 8 rooms.','escribe de 1 a 8 piezas.');
+ if(puntos.length>60)di('lights, devices','60 points at most.','60 puntos como máximo.');
  for(const l of[piezas,puntos]){const vistos=new Set();for(const q of l){if(typeof q.id!=='string'||q.id in {}||!/^[a-z0-9-]{1,40}$/.test(q.id))di(`id "${q.id}"`,'use lowercase letters, numbers and hyphens in quotes, 40 at most.','usa minúsculas sin tilde, números y guiones entre comillas, 40 como máximo.');if(vistos.has(q.id))di(`id "${q.id}"`,'is repeated.','está repetido.');vistos.add(q.id)}}
- for(const p of piezas){if(!rects(p).every(r=>num(r,4)&&r[2]>0&&r[3]>0))di(p.id,'"en" must be [x, y, width, depth].','"en" debe ser [x, y, ancho, fondo].');if(p.ficha&&!(num(p.ficha,2)&&p.ficha.every((v,i)=>v>=0&&v<=[ANCHO,ALTO][i])))di(p.id,`"ficha" must be [x, y] inside ${ANCHO} x ${ALTO}.`,`"ficha" debe ser [x, y] dentro de ${ANCHO} x ${ALTO}.`)}
- if(piezas.flatMap(rects).length>MAX_RECT)di('piezas',`${MAX_RECT} rectangles at most.`,`${MAX_RECT} rectángulos como máximo.`);
- lista(c.muros).forEach((m,i)=>{if(!num(m.de,2)||!num(m.a,2))di(`muros[${i}]`,'"de" and "a" must be [x, y].','"de" y "a" deben ser [x, y].')});
- muebles.forEach((m,i)=>{if(!num(m.en,4)||!(m.en[2]>0&&m.en[3]>0&&m.alto>0))di(`muebles[${i}]`,'needs "en": [x, y, width, depth] and "alto".','necesita "en": [x, y, ancho, fondo] y "alto".')});
+ for(const p of piezas){if(!rects(p).every(r=>num(r,4)&&r[2]>0&&r[3]>0))di(p.id,'"area" must be [x, y, width, depth].','"area" debe ser [x, y, ancho, fondo].');if(p.ficha&&!(num(p.ficha,2)&&p.ficha.every((v,i)=>v>=0&&v<=[ANCHO,ALTO][i])))di(p.id,`"label" must be [x, y] inside ${ANCHO} x ${ALTO}.`,`"label" debe ser [x, y] dentro de ${ANCHO} x ${ALTO}.`)}
+ if(piezas.flatMap(rects).length>MAX_RECT)di('rooms',`${MAX_RECT} rectangles at most.`,`${MAX_RECT} rectángulos como máximo.`);
+ lista(c.muros).forEach((m,i)=>{if(!num(m.de,2)||!num(m.a,2))di(`walls[${i}]`,'"from" and "to" must be [x, y].','"from" y "to" deben ser [x, y].')});
+ muebles.forEach((m,i)=>{if(!num(m.en,4)||!(m.en[2]>0&&m.en[3]>0&&m.alto>0))di(`furniture[${i}]`,'needs "area": [x, y, width, depth] and "height".','necesita "area": [x, y, ancho, fondo] y "height".')});
  for(const q of puntos){
-  if(!num(q.en,3))di(q.id,'"en" must be [x, y, height].','"en" debe ser [x, y, altura].');
-  if(q.hasta&&!num(q.hasta,3))di(q.id,'"hasta" must be [x, y, height].','"hasta" debe ser [x, y, altura].');
+  if(!num(q.en,3))di(q.id,'"at" must be [x, y, height].','"at" debe ser [x, y, altura].');
+  if(q.hasta&&!num(q.hasta,3))di(q.id,'"end" must be [x, y, height].','"end" debe ser [x, y, altura].');
   for(const z of[q.pieza].flat())if(!nombres.has(z))di(q.id,`there is no room "${z}".`,`no existe la pieza "${z}".`);
   if(q.mueble&&!muebles.some(m=>m.id===q.mueble))di(q.id,`there is no furniture "${q.mueble}".`,`no existe el mueble "${q.mueble}".`);
  }
- for(const q of lista(c.equipos))if(Array.isArray(q.pieza))di(q.id,'"pieza" must be one room.','"pieza" debe ser una sola pieza.');
- for(const x of[...piezas.map(p=>[p.id,p.piso]),...lista(c.muros).map((m,i)=>[`muros[${i}]`,m.color]),...muebles.map((m,i)=>[`muebles[${i}]`,m.color]),...puntos.flatMap(q=>[[q.id,q.color],[q.id,q.brillo]])])if(x[1]!==undefined&&!COLOR.test(x[1]))di(x[0],'colors look like "#ffbe73".','los colores se escriben "#ffbe73".');
- const quitar=lista(c.escaneo?.quitar);if(quitar.length>MAX_QUITAR||!quitar.every(q=>num(q?.en,4)&&(q.z===undefined||num(q.z,2))))di('escaneo.quitar',`up to ${MAX_QUITAR} areas like {"en": [x, y, width, depth], "z": [from, to]}.`,`hasta ${MAX_QUITAR} zonas como {"en": [x, y, ancho, fondo], "z": [desde, hasta]}.`);
+ for(const q of lista(c.equipos))if(Array.isArray(q.pieza))di(q.id,'"room" must be one room.','"room" debe ser una sola pieza.');
+ for(const x of[...piezas.map(p=>[p.id,p.piso]),...lista(c.muros).map((m,i)=>[`walls[${i}]`,m.color]),...muebles.map((m,i)=>[`furniture[${i}]`,m.color]),...puntos.flatMap(q=>[[q.id,q.color],[q.id,q.brillo]])])if(x[1]!==undefined&&!COLOR.test(x[1]))di(x[0],'colors look like "#ffbe73".','los colores se escriben "#ffbe73".');
+ const quitar=lista(c.escaneo?.quitar);if(quitar.length>MAX_QUITAR||!quitar.every(q=>num(q?.en,4)&&(q.z===undefined||num(q.z,2))))di('scan.remove',`up to ${MAX_QUITAR} areas like {"area": [x, y, width, depth], "z": [from, to]}.`,`hasta ${MAX_QUITAR} zonas como {"area": [x, y, ancho, fondo], "z": [desde, hasta]}.`);
  return e;
 }
 
@@ -90,7 +94,7 @@ function armar(){
  for(const m of lista(casa.muros)){const[x,y]=m.de,[X,Y]=m.a,h=Math.min(m.alto??corte,corte),l=Math.hypot(X-x,Y-y),g=m.grueso??.1,k=pon(new T.BoxGeometry(l+g,h+.12,g),(x+X)/2,h/2-.06,(y+Y)/2,m.color??'#c9c5bd');k.rotation.y=-Math.atan2(Y-y,X-x)}
  const muebles=Object.create(null);
  for(const m of lista(casa.muebles)){const[x,y,a,f]=m.en,h=m.alto,d=m.desde??0,r=Math.min(m.redondo??0,a/2,f/2,h/2)*.99,propio={value:new T.Color(0)};
-  const G=m.forma==='cilindro'?new T.CylinderGeometry(.5,.5,h,40).scale(a,1,f):r>0?new RoundedBoxGeometry(a,h,f,5,r):new T.BoxGeometry(a,h,f);
+  const G=m.forma==='cylinder'?new T.CylinderGeometry(.5,.5,h,40).scale(a,1,f):r>0?new RoundedBoxGeometry(a,h,f,5,r):new T.BoxGeometry(a,h,f);
   const k=pon(G,x+a/2,d+h/2,y+f/2,m.color??'#b9a78e',propio);if(m.id)muebles[m.id]={propio,k}}
  for(const q of lista(casa.equipos)){ // lo que brilla cuando funciona; solo se ve en su capa
   if(!q.brillo&&!q.silueta)continue;
@@ -178,7 +182,7 @@ function botones(){
 }
 function avisar(l,bien){$('avisos').replaceChildren(...l.map(x=>{const li=document.createElement('li');li.textContent=x;if(bien)li.className='bien';return li}))}
 function actualizar(){
- let c;try{c=JSON.parse($('texto').value)}catch(e){$('guardar').disabled=true;return avisar([t('The JSON has an error: ','El JSON tiene un error: ')+e.message])}
+ let c;try{c=traducir(JSON.parse($('texto').value))}catch(e){$('guardar').disabled=true;return avisar([t('The JSON has an error: ','El JSON tiene un error: ')+e.message])}
  const e=revisar(c);$('guardar').disabled=e.length>0;if(e.length)return avisar(e);
  casa=c;armar();for(const id of[...prendidos])if(!brillos[id]&&!lista(c.luces).some(q=>q.id===id))prendidos.delete(id);
  botones();dibujar();avisar([t('Ready to save.','Listo para guardar.')],true);
@@ -191,12 +195,12 @@ const bajar=(texto,nombre)=>{const a=document.createElement('a');a.href=URL.crea
 let espera;$('texto').oninput=()=>{onbeforeunload=e=>e.preventDefault();clearTimeout(espera);espera=setTimeout(actualizar,400)};
 $('casa').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f){$('texto').value=await f.text();actualizar()}};
 $('escaneo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;avisar([t('Opening the scan…','Abriendo el escaneo…')],true);try{await abrirEscaneo(await f.arrayBuffer());vista='arriba';actualizar();botones()}catch(x){avisar([t('The scan could not be opened: ','No se pudo abrir el escaneo: ')+x.message])}};
-$('bajar').onclick=()=>{bajar($('texto').value,'casa.json');onbeforeunload=null};
+$('bajar').onclick=()=>{bajar($('texto').value,'home.json');onbeforeunload=null};
 $('guardar').onclick=()=>{
  clearTimeout(espera);actualizar();if($('guardar').disabled)return; // lo último escrito, aunque no se haya dibujado
  avisar([t('Saving…','Guardando…')],true);$('guardar').disabled=true;
  setTimeout(()=>{ // deja que el aviso se vea: son varias imágenes
-  try{const p=JSON.stringify(hacerPlano());if(p.length>8e6)return avisar([t('The file is over 8 MB. Use Chrome, Edge or Firefox, or remove some glows.','El archivo pasa de 8 MB. Usa Chrome, Edge o Firefox, o quita algunos brillos.')]);bajar(p,'plano.json');avisar([t('Saved as plano.json. Load it from the phone page.','Guardado como plano.json. Cárgalo desde la página del teléfono.')],true)}
+  try{const p=JSON.stringify(hacerPlano());if(p.length>8e6)return avisar([t('The file is over 8 MB. Use Chrome, Edge or Firefox, or remove some glows.','El archivo pasa de 8 MB. Usa Chrome, Edge o Firefox, o quita algunos brillos.')]);bajar(p,'floor-plan.json');avisar([t('Saved as floor-plan.json. Load it from the phone page.','Guardado como floor-plan.json. Cárgalo desde la página del teléfono.')],true)}
   catch(x){avisar([t('The file could not be made: ','No se pudo hacer el archivo: ')+x.message])}finally{$('guardar').disabled=false}
  },50);
 };
@@ -209,6 +213,6 @@ $('lienzo').onclick=e=>{ // las medidas del lugar que se toca
 // Para design/plano.js, que usa esta misma página sin ventana.
 window.plano={cargar:async(texto,glb)=>{if(glb)await abrirEscaneo(await(await fetch(glb)).arrayBuffer());$('texto').value=texto;actualizar();return $('guardar').disabled?[...$('avisos').children].map(x=>x.textContent):[]},hacer:()=>JSON.stringify(hacerPlano()),
  ver:(v,n,ids)=>{vista=v;noche=n;prendidos.clear();for(const id of ids==='todo'?[...lista(casa.luces),...lista(casa.equipos).filter(q=>brillos[q.id])].map(q=>q.id):ids)prendidos.add(id);dibujar();return $('lienzo').toDataURL('image/png')}};
-$('texto').value=JSON.stringify({vista:{giro:45,altura:48},corte:1.4,piezas:[{id:'living',nombre:t('Living room','Living'),en:[0,0,5,4]}],muros:[{de:[0,0],a:[5,0]},{de:[0,0],a:[0,4]}],muebles:[{en:[.3,1,.9,2],alto:.8,color:'#4f7a72',redondo:.1}],luces:[{id:'living-light',nombre:t('Living room light','Luz del living'),pieza:'living',en:[2.5,2,2.2]}],equipos:[{id:'living-temp',nombre:t('Living room','Living'),pieza:'living',en:[4,3,0]}]},null,1).replace(/\[\s+([^[\]{}]+?)\s+\]/g,(m,x)=>`[${x.replace(/\s+/g,' ')}]`);
+$('texto').value=JSON.stringify({view:{turn:45,tilt:48},cut:1.4,rooms:[{id:'living',name:t('Living room','Living'),area:[0,0,5,4]}],walls:[{from:[0,0],to:[5,0]},{from:[0,0],to:[0,4]}],furniture:[{area:[.3,1,.9,2],height:.8,color:'#4f7a72',round:.1}],lights:[{id:'living-light',name:t('Living room light','Luz del living'),room:'living',at:[2.5,2,2.2]}],devices:[{id:'living-temp',name:t('Living room','Living'),room:'living',at:[4,3,0]}]},null,1).replace(/\[\s+([^[\]{}]+?)\s+\]/g,(m,x)=>`[${x.replace(/\s+/g,' ')}]`);
 botones();actualizar();
 </script>

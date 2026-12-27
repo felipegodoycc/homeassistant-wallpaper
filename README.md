@@ -38,7 +38,7 @@ You can choose up to 6 rooms and 24 devices with any theme. What does not fit ta
 
 **My home** needs a plan of your home, made once on a computer:
 
-1. Open `design/plano.html` in the browser. Describe your rooms, lights and devices in meters, or draw them over a 3D scan (GLB).
+1. Open `design/plano.html` in the browser. Describe your rooms, lights and devices in meters, or draw them over a 3D scan (GLB), such as one made with [Scaniverse](https://nianticspatial.com/products/scaniverse).
 2. Save the file for the TV.
 3. Load it from the phone page and choose the devices of each point.
 
